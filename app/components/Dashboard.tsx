@@ -176,6 +176,7 @@ export default function Dashboard() {
 
         <TransactionEntry
           currency={session.currency}
+          totalRemainingCents={session.totalRemaining}
           onExpense={handleExpense}
           onIncome={handleIncome}
         />

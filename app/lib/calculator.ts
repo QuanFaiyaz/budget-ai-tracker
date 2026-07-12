@@ -26,7 +26,8 @@ export function centsToDisplay(cents: number, currency: Currency): string {
 /**
  * Parses a user input string (e.g., "10.50" or "10") to cents as an integer.
  * Strips any non-numeric characters except the decimal point.
- * Uses Math.round to avoid floating-point issues.
+ * Only the first decimal point is recognized; additional dots are discarded.
+ * Returns 0 for invalid inputs.
  */
 export function displayToCents(display: string): number {
   const cleaned = display.replace(/[^0-9.]/g, "");
@@ -34,13 +35,28 @@ export function displayToCents(display: string): number {
     return 0;
   }
 
-  const parts = cleaned.split(".");
+  // Only use the first dot occurrence; discard anything after subsequent dots
+  const firstDotIndex = cleaned.indexOf(".");
+  let sanitized: string;
+  if (firstDotIndex === -1) {
+    sanitized = cleaned;
+  } else {
+    const beforeDot = cleaned.slice(0, firstDotIndex);
+    const afterDot = cleaned.slice(firstDotIndex + 1).replace(/\./g, "");
+    sanitized = `${beforeDot}.${afterDot}`;
+  }
+
+  const parts = sanitized.split(".");
   const wholePart = parts[0] ? parseInt(parts[0], 10) : 0;
   let fractionalPart = 0;
 
   if (parts[1] !== undefined) {
     const fractionStr = parts[1].slice(0, 2).padEnd(2, "0");
     fractionalPart = parseInt(fractionStr, 10);
+  }
+
+  if (isNaN(wholePart) || isNaN(fractionalPart)) {
+    return 0;
   }
 
   return wholePart * 100 + fractionalPart;

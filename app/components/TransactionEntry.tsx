@@ -2,16 +2,18 @@
 
 import { useState } from "react";
 import type { TransactionType, Currency } from "@/app/types/budget";
-import { displayToCents, getCurrencySymbol } from "@/app/lib/calculator";
+import { displayToCents, getCurrencySymbol, centsToDisplay } from "@/app/lib/calculator";
 
 interface TransactionEntryProps {
   currency: Currency;
+  totalRemainingCents: number;
   onExpense: (amountCents: number) => void;
   onIncome: (amountCents: number, allocateToSavings: boolean) => void;
 }
 
 export default function TransactionEntry({
   currency,
+  totalRemainingCents,
   onExpense,
   onIncome,
 }: TransactionEntryProps) {
@@ -20,20 +22,36 @@ export default function TransactionEntry({
   const [allocateToSavings, setAllocateToSavings] = useState(false);
   const [processing, setProcessing] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [pendingExpenseCents, setPendingExpenseCents] = useState<number | null>(
+    null
+  );
 
   const symbol = getCurrencySymbol(currency);
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setFeedback(null);
+    setError(null);
 
     const cents = displayToCents(amount);
     if (cents <= 0) {
-      setFeedback("Please enter an amount greater than zero.");
+      setError("Please enter an amount greater than zero.");
       return;
     }
 
+    // For expenses, warn if this would take the budget below zero
+    if (activeTab === "expense" && cents > totalRemainingCents) {
+      setPendingExpenseCents(cents);
+      return;
+    }
+
+    processTransaction(cents);
+  };
+
+  const processTransaction = (cents: number) => {
     setProcessing(true);
+    setPendingExpenseCents(null);
 
     // Simulate brief processing for UI feedback
     setTimeout(() => {
@@ -55,6 +73,16 @@ export default function TransactionEntry({
     }, 150);
   };
 
+  const handleConfirmOverspend = () => {
+    if (pendingExpenseCents !== null) {
+      processTransaction(pendingExpenseCents);
+    }
+  };
+
+  const handleCancelOverspend = () => {
+    setPendingExpenseCents(null);
+  };
+
   return (
     <section aria-labelledby="transaction-heading" className="space-y-4">
       <header>
@@ -72,6 +100,7 @@ export default function TransactionEntry({
           onClick={() => {
             setActiveTab("expense");
             setFeedback(null);
+            setError(null);
           }}
           aria-pressed={activeTab === "expense"}
           className={`flex-1 rounded-md px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground ${
@@ -87,6 +116,7 @@ export default function TransactionEntry({
           onClick={() => {
             setActiveTab("income");
             setFeedback(null);
+            setError(null);
           }}
           aria-pressed={activeTab === "income"}
           className={`flex-1 rounded-md px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground ${
@@ -161,6 +191,15 @@ export default function TransactionEntry({
           </fieldset>
         )}
 
+        {error && (
+          <div
+            role="alert"
+            className="rounded-lg bg-red-50 p-3 text-sm text-red-700 dark:bg-red-900/20 dark:text-red-400"
+          >
+            {error}
+          </div>
+        )}
+
         {feedback && (
           <div
             role="status"
@@ -168,6 +207,33 @@ export default function TransactionEntry({
             className="rounded-lg bg-green-50 p-3 text-sm text-green-700 dark:bg-green-900/20 dark:text-green-400"
           >
             {feedback}
+          </div>
+        )}
+
+        {pendingExpenseCents !== null && (
+          <div
+            role="alert"
+            className="rounded-lg border border-amber-300 bg-amber-50 p-3 dark:border-amber-700 dark:bg-amber-900/20"
+          >
+            <p className="text-sm font-medium text-amber-800 dark:text-amber-300">
+              This expense of {centsToDisplay(pendingExpenseCents, currency)} exceeds your remaining budget of {centsToDisplay(totalRemainingCents, currency)}. Your balance will go negative.
+            </p>
+            <div className="mt-3 flex gap-2">
+              <button
+                type="button"
+                onClick={handleConfirmOverspend}
+                className="rounded-md bg-amber-600 px-3 py-1.5 text-xs font-medium text-white transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
+              >
+                Record Anyway
+              </button>
+              <button
+                type="button"
+                onClick={handleCancelOverspend}
+                className="rounded-md border border-amber-300 bg-transparent px-3 py-1.5 text-xs font-medium text-amber-800 transition-colors hover:bg-amber-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 dark:border-amber-700 dark:text-amber-300 dark:hover:bg-amber-900/40"
+              >
+                Cancel
+              </button>
+            </div>
           </div>
         )}
 

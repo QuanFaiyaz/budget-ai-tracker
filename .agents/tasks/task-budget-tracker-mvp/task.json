@@ -1,0 +1,14 @@
+{
+  "task_id": "task-budget-tracker-mvp",
+  "task_description": "Build a client-side Local-First Budget Tracker MVP using Next.js App Router, TypeScript, and Tailwind CSS. Features: integer-based financial math (cents/centavos), USD/PHP currency toggle, localStorage persistence with cross-tab sync, daily spending limit calculator with unexpected expense/income handling, and JSON export/import. No backend API routes.",
+  "status": "in_progress",
+  "feature_order": ["FEAT-001", "FEAT-002", "FEAT-003"],
+  "blocked_reason": null,
+  "verification": {
+    "build": "pass",
+    "tests": "pass",
+    "test_quality": "skipped",
+    "docker_build": "skipped",
+    "summary": "npm run build succeeds with zero errors (Turbopack compilation + TypeScript check). npm run lint passes with zero errors. No test framework configured and no Dockerfile present."
+  }
+}

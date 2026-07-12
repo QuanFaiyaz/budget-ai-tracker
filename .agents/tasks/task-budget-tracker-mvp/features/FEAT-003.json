@@ -1,0 +1,22 @@
+{
+  "id": "FEAT-003",
+  "type": "docs",
+  "description": "Replace the default README.md with a professional project README that covers: project overview, getting started instructions, key features, data management (export/import with cache warning), and technical details about integer-math approach.",
+  "status": "completed",
+  "steps": [
+    "Rewrite README.md with the following sections: (1) Project Overview - brief summary of the Local-First Budget Tracker as a privacy-focused, client-side budget management tool supporting USD and PHP, (2) Getting Started - step-by-step: clone repo, npm install, npm run dev, open localhost:3000, (3) Key Features - bulleted list: Currency toggle (USD/PHP), LocalStorage persistence, Cross-tab synchronization, Daily spending limit calculation, Unexpected expense/income handling, JSON export/import, (4) Data Management - clear note about Export/Import functionality, emphasize that clearing browser cache erases progress, recommend regular exports, (5) Technical Details - explain integer-math (cents/centavos) approach for financial accuracy, mention no floating-point errors, note that all amounts stored as integers internally."
+  ],
+  "acceptance_criteria": [
+    "README.md contains all five required sections: Project Overview, Getting Started, Key Features, Data Management, Technical Details",
+    "Getting Started section has correct commands: npm install, npm run dev",
+    "Data Management section warns users about browser cache clearing",
+    "Technical Details section explains the integer-math approach",
+    "File is well-formatted markdown with proper headings and structure"
+  ],
+  "verification": [
+    "Run: export NVM_DIR=\"/opt/toolchains/.nvm\" && source \"$NVM_DIR/nvm.sh\" 2>/dev/null && cd /projects/sandbox/budget-ai-tracker && npm run build",
+    "Run: export NVM_DIR=\"/opt/toolchains/.nvm\" && source \"$NVM_DIR/nvm.sh\" 2>/dev/null && cd /projects/sandbox/budget-ai-tracker && npm run lint"
+  ],
+  "blocked_reason": null,
+  "findings": "README.md replaced successfully. Build and lint pass with no issues. Documentation-only change, no code affected."
+}

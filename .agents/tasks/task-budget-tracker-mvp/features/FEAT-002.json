@@ -1,0 +1,41 @@
+{
+  "id": "FEAT-002",
+  "type": "feat",
+  "description": "Build the complete Dashboard UI with all interactive components: budget setup form, daily limit display, unexpected expense/income entry, currency toggle, JSON export/import, and responsive layout. Replace the default Next.js page with the budget tracker application.",
+  "status": "completed",
+  "steps": [
+    "Create app/components/CurrencyToggle.tsx - a 'use client' component that renders a toggle/switch between USD and PHP with proper ARIA labels and keyboard accessibility. It should accept currency and onToggle props.",
+    "Create app/components/BudgetSetup.tsx - a 'use client' component for initial budget configuration. Inputs: total remaining budget (formatted per currency), savings goal amount, and end date picker. All monetary inputs must convert display values to cents using the calculator utility. Include form validation and clear labels.",
+    "Create app/components/DailyLimitDisplay.tsx - a 'use client' component showing the calculated daily spending limit prominently. Display the remaining budget, days left, savings goal progress, and the computed daily limit. Use semantic HTML (section, h2, etc.) and make it visually prominent.",
+    "Create app/components/TransactionEntry.tsx - a 'use client' component with two modes: (1) 'Unexpected Expense' - input amount, which automatically reduces totalRemaining and recalculates daily limit, (2) 'Unexpected Income' - input amount with a choice to allocate to savings goal or increase daily limit. Include loading/processing states.",
+    "Create app/components/DataManagement.tsx - a 'use client' component with Export and Import buttons. Export triggers JSON download of current BudgetSession. Import shows a file input that reads and validates JSON, then updates state. Show success/error feedback.",
+    "Create app/components/Dashboard.tsx - the main 'use client' orchestrator component that: (1) uses the useLocalStorage hook to manage BudgetSession state, (2) composes all sub-components (CurrencyToggle, BudgetSetup, DailyLimitDisplay, TransactionEntry, DataManagement), (3) handles the flow: if no session exists show BudgetSetup, otherwise show the main dashboard view, (4) implements loading state while reading from localStorage, (5) implements empty state for first-time users, (6) implements error state for corrupted data.",
+    "Replace app/page.tsx content with a clean server component that imports and renders the Dashboard component. Update metadata title and description.",
+    "Update app/layout.tsx to set appropriate metadata (title: 'Budget AI Tracker', description about the local-first budget tool). Keep the Geist font setup.",
+    "Update app/globals.css if needed to add any custom utility styles for the budget tracker (keep minimal, prefer Tailwind utilities). Ensure dark mode support works with the existing CSS custom properties."
+  ],
+  "acceptance_criteria": [
+    "npm run build succeeds with zero errors",
+    "npm run lint passes with zero errors",
+    "The page renders the Dashboard component which uses localStorage for state persistence",
+    "Currency toggle switches between USD ($) and PHP (₱) display without losing data",
+    "Budget setup form accepts total remaining, savings goal, and end date - stores in cents/centavos",
+    "Daily limit is calculated correctly using integer math: totalRemaining / daysLeft (rounded down)",
+    "Unexpected expense reduces totalRemaining and daily limit updates immediately",
+    "Unexpected income offers choice between savings and daily limit increase",
+    "JSON export downloads a valid JSON file with BudgetSession structure",
+    "JSON import validates and restores state from uploaded file",
+    "UI is responsive across mobile, tablet, and desktop viewports",
+    "All interactive elements have proper ARIA labels and keyboard navigation",
+    "Semantic HTML is used throughout (header, main, section, nav, form, etc.)",
+    "Loading, empty, and error states are all implemented",
+    "No console.log statements in production code",
+    "No unused imports or variables"
+  ],
+  "verification": [
+    "Run: export NVM_DIR=\"/opt/toolchains/.nvm\" && source \"$NVM_DIR/nvm.sh\" 2>/dev/null && cd /projects/sandbox/budget-ai-tracker && npm run build",
+    "Run: export NVM_DIR=\"/opt/toolchains/.nvm\" && source \"$NVM_DIR/nvm.sh\" 2>/dev/null && cd /projects/sandbox/budget-ai-tracker && npm run lint"
+  ],
+  "blocked_reason": null,
+  "findings": "Build and lint pass with zero errors. Used useSyncExternalStore for hydration detection instead of useEffect + setState to satisfy eslint react-hooks/set-state-in-effect rule. Tailwind v4 CSS custom properties (foreground, background) work well for theming without needing additional CSS. All components use 'use client' directive since they require hooks/state/browser APIs."
+}
