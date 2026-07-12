@@ -1,0 +1,36 @@
+{
+  "id": "FEAT-001",
+  "type": "feat",
+  "description": "Redesign DailyLimitChart from a bar chart to a clean line/area graph. Replace the SVG bar chart with a smooth line graph showing daily spending over 14 days, a dashed reference line for the daily limit, color-coded segments (green for under limit, red for over limit), date labels on the x-axis, and a minimal/clean visual style. Must remain a pure SVG implementation with no external charting libraries.",
+  "status": "in_progress",
+  "steps": [
+    "Read the current component at app/components/DailyLimitChart.tsx to understand the existing structure, props, and empty state handling.",
+    "Rewrite the SVG section to render a line graph instead of bars. Use a polyline or path element to draw the spending line connecting data points. Calculate x positions evenly across the viewBox width for each of the 14 days, and y positions scaled to the max value.",
+    "Add a shaded area (polygon or path with fill) below the daily limit line to visually indicate the limit zone. Use a dashed horizontal line or stepped line for the limit reference.",
+    "Color-code the spending line or data point markers: green segments/dots when spending is under the limit, red when over. Consider using gradient stops or individual line segments between points with appropriate colors.",
+    "Add date labels on the x-axis showing abbreviated dates (e.g., 'Mon 5' or 'Jan 5') for readability. Only show every 2nd or 3rd label if space is tight to avoid crowding.",
+    "Add small circular dot markers at each data point for clarity.",
+    "Update the legend to reflect the new design (keep 'Under limit' green and 'Over limit' red indicators, add 'Daily limit' reference).",
+    "Ensure the chart is responsive using Tailwind CSS utility classes (w-full, appropriate height classes).",
+    "Maintain semantic HTML with the existing section/heading structure and ARIA attributes. Update the aria-label to reference 'line chart' instead of 'bar chart'.",
+    "Run `bun run lint` and `bun run build` to verify zero errors."
+  ],
+  "acceptance_criteria": [
+    "The component renders a line graph (not bars) showing spending data over time",
+    "A reference line or shaded area indicates the daily limit",
+    "Points/segments are color-coded green when under limit, red when over limit",
+    "Date labels appear on the x-axis",
+    "The design is visually cleaner and less overwhelming than the bar chart",
+    "The component remains a pure SVG implementation with no external dependencies",
+    "Lint passes with zero errors (`bun run lint`)",
+    "Build passes with zero errors (`bun run build`)",
+    "Semantic HTML and ARIA attributes are preserved",
+    "Responsive layout using Tailwind CSS classes"
+  ],
+  "verification": [
+    "bun run lint",
+    "bun run build"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}
