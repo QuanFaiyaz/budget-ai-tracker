@@ -1,0 +1,24 @@
+{
+  "project_type": "Next.js 16 App Router client-side budget tracker",
+  "language": "TypeScript",
+  "build_system": "npm with Next.js 16.2.4, Turbopack for builds. Node v20.20.2 available via nvm (source /opt/toolchains/.nvm/nvm.sh). No test or format scripts configured yet.",
+  "test_framework": "None configured - no test script in package.json",
+  "build_command": "export NVM_DIR=\"/opt/toolchains/.nvm\" && source \"$NVM_DIR/nvm.sh\" 2>/dev/null && cd /projects/sandbox/budget-ai-tracker && npm run build",
+  "test_command": "export NVM_DIR=\"/opt/toolchains/.nvm\" && source \"$NVM_DIR/nvm.sh\" 2>/dev/null && cd /projects/sandbox/budget-ai-tracker && npm run lint",
+  "verification_instructions": "1. Run npm install to install dependencies. 2. Run npm run lint to check for lint errors. 3. Run npm run build to verify successful compilation.",
+  "snapshot_or_generated_files": null,
+  "setup_instructions": "export NVM_DIR=\"/opt/toolchains/.nvm\" && source \"$NVM_DIR/nvm.sh\" 2>/dev/null && cd /projects/sandbox/budget-ai-tracker && npm install",
+  "environment_constraints": "Node.js must be loaded via nvm: export NVM_DIR=\"/opt/toolchains/.nvm\" && source \"$NVM_DIR/nvm.sh\". Node v20.20.2, npm 11.4.2 available. Network access available for npm install.",
+  "contribution_requirements": "Use responsive Tailwind CSS utility classes. Semantic HTML for all layout sections. Zero TypeScript errors. Zero lint errors. Build must succeed. No unused imports/variables. No console.log in production. Responsive design. Loading/empty/error states. Accessibility (semantic HTML, keyboard nav, ARIA labels). Follow App Router architecture. Client Components only when needed (use 'use client' directive).",
+  "key_patterns": "Tailwind v4 via @tailwindcss/postcss plugin (imported as @import 'tailwindcss' in globals.css). CSS custom properties for theming (--background, --foreground). Geist font loaded via next/font/google. Path aliases configured: @/* maps to ./*. App Router with app/ directory at root (no src/ directory).",
+  "relevant_files": [
+    "app/page.tsx",
+    "app/layout.tsx",
+    "app/globals.css",
+    "package.json",
+    "tsconfig.json",
+    "eslint.config.mjs",
+    "postcss.config.mjs"
+  ],
+  "directory_structure": "Root level: app/ (pages and layouts), public/ (static assets). No components/, hooks/, lib/, or utils/ directories yet - these need to be created."
+}
