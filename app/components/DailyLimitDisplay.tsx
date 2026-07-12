@@ -158,6 +158,9 @@ export default function DailyLimitDisplay({ session }: DailyLimitDisplayProps) {
         totalRemaining={totalRemaining}
         daysLeft={daysLeft}
         savingsGoal={savingsGoalForCalc}
+        initialBudget={session.initialBudget}
+        startDate={session.startDate}
+        endDate={session.endDate}
       />
     </section>
   );

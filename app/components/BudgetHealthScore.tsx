@@ -11,6 +11,12 @@ interface BudgetHealthScoreProps {
   daysLeft: number;
   /** Savings goal in cents */
   savingsGoal: number;
+  /** Original budget at creation time in cents */
+  initialBudget?: number;
+  /** Start date of the budget period (YYYY-MM-DD) */
+  startDate?: string;
+  /** End date of the budget period (YYYY-MM-DD) */
+  endDate?: string;
 }
 
 function getHealthCategory(spendingRatio: number): HealthCategory {
@@ -121,30 +127,77 @@ function HealthIcon({ category }: { category: HealthCategory }) {
   }
 }
 
+/**
+ * Calculates the number of days between two date strings (YYYY-MM-DD).
+ */
+function daysBetween(startStr: string, endStr: string): number {
+  const start = new Date(startStr);
+  const end = new Date(endStr);
+  const startDay = new Date(
+    start.getFullYear(),
+    start.getMonth(),
+    start.getDate()
+  );
+  const endDay = new Date(end.getFullYear(), end.getMonth(), end.getDate());
+  const diffMs = endDay.getTime() - startDay.getTime();
+  return Math.max(1, Math.ceil(diffMs / (1000 * 60 * 60 * 24)));
+}
+
 export default function BudgetHealthScore({
   dailyLimit,
   totalRemaining,
   daysLeft,
   savingsGoal,
+  initialBudget,
+  startDate,
+  endDate,
 }: BudgetHealthScoreProps) {
-  // Calculate spending ratio: how fast you are spending relative to what is expected.
-  // Expected remaining = dailyLimit * daysLeft + savingsGoal
-  // If totalRemaining >= expected, you are under budget (ratio < 1)
-  // If totalRemaining < expected, you are over budget (ratio > 1)
-  const expectedRemaining = dailyLimit * daysLeft + savingsGoal;
-
   let spendingRatio: number;
-  if (expectedRemaining <= 0) {
-    // Edge case: no budget expected
-    spendingRatio = totalRemaining <= 0 ? 1.5 : 0.5;
+
+  if (initialBudget && initialBudget > 0 && startDate && endDate) {
+    // Accurate calculation using the original budget and full period.
+    // Compute daysElapsed directly from startDate to today to avoid drift
+    // relative to the parent's daysLeft calculation.
+    const totalPeriodDays = daysBetween(startDate, endDate);
+    const today = new Date();
+    const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+    const daysElapsed = Math.max(0, daysBetween(startDate, todayStr));
+
+    // How much should have been spent per day (excluding savings)
+    const spendableBudget = Math.max(0, initialBudget - savingsGoal);
+    const originalDailyBudget = spendableBudget / totalPeriodDays;
+
+    // Expected amount spent by now
+    const expectedSpent = originalDailyBudget * daysElapsed;
+
+    // Actual amount spent
+    const actualSpent = initialBudget - totalRemaining;
+
+    if (expectedSpent <= 0) {
+      // No time has elapsed yet or edge case
+      spendingRatio = actualSpent > 0 ? 1.5 : 0.5;
+    } else {
+      // Ratio: actualSpent / expectedSpent
+      // 1.0 means on track, < 1.0 means under budget, > 1.0 means over budget
+      spendingRatio = actualSpent / expectedSpent;
+    }
   } else {
-    // Ratio of how much has been over-spent relative to expectation
-    // If remaining == expected, ratio = 1 (on track)
-    // If remaining > expected, ratio < 1 (under budget)
-    // If remaining < expected, ratio > 1 (over budget)
-    spendingRatio = expectedRemaining > 0
-      ? 1 - (totalRemaining - expectedRemaining) / expectedRemaining
-      : 1;
+    // Fallback for legacy sessions without initialBudget or startDate.
+    // NOTE: This path suffers from inherent circularity that cannot be fixed
+    // without data migration. Because dailyLimit is derived from
+    // totalRemaining / daysLeft, the formula expectedRemaining = dailyLimit *
+    // daysLeft + savingsGoal simplifies back to approximately totalRemaining,
+    // making spendingRatio always near 1.0 ("On Track"). This is acceptable as
+    // degraded behavior for pre-migration sessions that lack the reference data
+    // needed for an accurate calculation.
+    const expectedRemaining = dailyLimit * daysLeft + savingsGoal;
+
+    if (expectedRemaining <= 0) {
+      spendingRatio = totalRemaining <= 0 ? 1.5 : 0.5;
+    } else {
+      const deficit = expectedRemaining - totalRemaining;
+      spendingRatio = 1 + deficit / expectedRemaining;
+    }
   }
 
   const category = getHealthCategory(spendingRatio);
