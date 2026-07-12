@@ -2,7 +2,7 @@
   "id": "FEAT-001",
   "type": "fix",
   "description": "Fix the 'unexpected expense' labeling issue and improve light mode styling across the entire app. These are two distinct UI fixes from the same issue report.",
-  "status": "in_progress",
+  "status": "completed",
   "steps": [
     "Run 'bun install' to set up dependencies.",
     "In app/components/TransactionEntry.tsx, rename the transaction type tabs from 'Unexpected Expense' and 'Unexpected Income' to just 'Expense' and 'Income'. The current labels incorrectly classify all spending as 'unexpected' even when spending within budget. The tabs at lines 131 and 145 need text changes.",
@@ -26,5 +26,5 @@
     "bun run lint"
   ],
   "blocked_reason": null,
-  "findings": ""
+  "findings": "Build produces NotImplementedError warnings about worker_threads.Worker options (stdout, stderr, resourceLimits) not being implemented in Bun, but these are non-fatal warnings and the build completes successfully. bun.lock was generated during bun install and committed."
 }
