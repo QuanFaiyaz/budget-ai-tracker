@@ -5,6 +5,7 @@ import type { BudgetSession, Currency } from "@/app/types/budget";
 import { useLocalStorage } from "@/app/hooks/useLocalStorage";
 import { applyExpense, applyIncome } from "@/app/lib/calculator";
 import CurrencyToggle from "@/app/components/CurrencyToggle";
+import ThemeToggle from "@/app/components/ThemeToggle";
 import BudgetSetup from "@/app/components/BudgetSetup";
 import DailyLimitDisplay from "@/app/components/DailyLimitDisplay";
 import TransactionEntry from "@/app/components/TransactionEntry";
@@ -174,10 +175,13 @@ export default function Dashboard() {
           <h1 className="text-xl font-bold text-foreground sm:text-2xl">
             Budget Tracker
           </h1>
-          <CurrencyToggle
-            currency={session.currency}
-            onToggle={handleCurrencyToggle}
-          />
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <CurrencyToggle
+              currency={session.currency}
+              onToggle={handleCurrencyToggle}
+            />
+          </div>
         </header>
 
         <DailyLimitDisplay session={session} />
