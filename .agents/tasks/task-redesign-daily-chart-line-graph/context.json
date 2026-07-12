@@ -1,0 +1,20 @@
+{
+  "project_type": "Next.js 16 app with React 19, Tailwind CSS 4, TypeScript 5, App Router architecture",
+  "language": "TypeScript/React",
+  "build_system": "bun (npm scripts wired to next CLI). Build uses `bun run build`, lint uses `bun run lint`.",
+  "test_framework": "No test framework configured in this project.",
+  "build_command": "bun run build",
+  "test_command": "bun run lint",
+  "verification_instructions": "1. Run `bun run lint` - must pass with zero errors. 2. Run `bun run build` - must compile and generate static pages successfully.",
+  "snapshot_or_generated_files": null,
+  "setup_instructions": "Run `bun install` in the project root to install dependencies.",
+  "environment_constraints": "Node.js is not directly available; use `bun` as the runtime/package manager. Network mode is OPEN_INTERNET.",
+  "contribution_requirements": "Follow AGENTS.md: Read Next.js docs in node_modules/next/dist/docs/ before writing code. Apply Tailwind CSS responsive utilities, semantic HTML, accessibility standards. Lint and build must pass.",
+  "key_patterns": "Components are in app/components/. Types in app/types/budget.ts. CSS uses custom properties for colors (--accent-green, --accent-red) exposed via Tailwind @theme. Glass-card class provides card styling. SVG charts are hand-rolled (no charting libraries). DailySpendingRecord has: date (string), totalSpentCents (number), dailyLimitCents (number).",
+  "relevant_files": [
+    "app/components/DailyLimitChart.tsx",
+    "app/types/budget.ts",
+    "app/globals.css"
+  ],
+  "directory_structure": "app/ - Next.js App Router pages and components. app/components/ - UI components. app/types/ - TypeScript type definitions. app/hooks/ - Custom React hooks. public/ - Static assets."
+}
