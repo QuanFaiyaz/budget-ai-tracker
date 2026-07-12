@@ -16,3 +16,17 @@ export interface IncomeAllocationResult {
   newRemaining: number;
   newSavingsGoal: number;
 }
+
+export interface Transaction {
+  id: string;
+  type: TransactionType;
+  amountCents: number;
+  timestamp: string;
+  note?: string;
+}
+
+export interface DailySpendingRecord {
+  date: string;
+  totalSpentCents: number;
+  dailyLimitCents: number;
+}

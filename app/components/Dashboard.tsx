@@ -3,12 +3,20 @@
 import { useState, useSyncExternalStore } from "react";
 import type { BudgetSession, Currency } from "@/app/types/budget";
 import { useLocalStorage } from "@/app/hooks/useLocalStorage";
-import { applyExpense, applyIncome } from "@/app/lib/calculator";
+import { useTransactionHistory } from "@/app/hooks/useTransactionHistory";
+import {
+  applyExpense,
+  applyIncome,
+  calculateDailyLimit,
+  getEffectiveSavingsGoalMode,
+} from "@/app/lib/calculator";
 import CurrencyToggle from "@/app/components/CurrencyToggle";
 import ThemeToggle from "@/app/components/ThemeToggle";
 import BudgetSetup from "@/app/components/BudgetSetup";
 import DailyLimitDisplay from "@/app/components/DailyLimitDisplay";
 import TransactionEntry from "@/app/components/TransactionEntry";
+import TransactionHistory from "@/app/components/TransactionHistory";
+import SpendingStreak from "@/app/components/SpendingStreak";
 import DataManagement from "@/app/components/DataManagement";
 
 const STORAGE_KEY = "budget-session";
@@ -74,6 +82,9 @@ export default function Dashboard() {
 
   const [hasError, setHasError] = useState(() => !validateStoredData());
 
+  const { transactions, dailySpending, addTransaction, clearHistory } =
+    useTransactionHistory();
+
   const handleSetup = (newSession: BudgetSession) => {
     setHasError(false);
     setSession(newSession);
@@ -84,14 +95,30 @@ export default function Dashboard() {
     setSession({ ...session, currency: newCurrency });
   };
 
+  // Compute daily limit for use in transaction logging
+  const getDailyLimitCents = (): number => {
+    if (!session) return 0;
+    const effectiveMode = getEffectiveSavingsGoalMode(session);
+    const savingsGoalForCalc =
+      effectiveMode === "target_amount" ? session.savingsGoal : 0;
+    return calculateDailyLimit(
+      session.totalRemaining,
+      session.endDate,
+      savingsGoalForCalc
+    );
+  };
+
   const handleExpense = (amountCents: number) => {
     if (!session) return;
+    const dailyLimit = getDailyLimitCents();
     const newRemaining = applyExpense(session.totalRemaining, amountCents);
     setSession({ ...session, totalRemaining: newRemaining });
+    addTransaction("expense", amountCents, dailyLimit);
   };
 
   const handleIncome = (amountCents: number, allocateToSavings: boolean) => {
     if (!session) return;
+    const dailyLimit = getDailyLimitCents();
     const result = applyIncome(
       session.totalRemaining,
       amountCents,
@@ -103,6 +130,12 @@ export default function Dashboard() {
       totalRemaining: result.newRemaining,
       savingsGoal: result.newSavingsGoal,
     });
+    addTransaction(
+      "income",
+      amountCents,
+      dailyLimit,
+      allocateToSavings ? "Allocated to savings" : undefined
+    );
   };
 
   const handleImport = (importedSession: BudgetSession) => {
@@ -121,7 +154,11 @@ export default function Dashboard() {
   if (!isHydrated) {
     return (
       <main className="flex flex-1 items-center justify-center p-6">
-        <div role="status" aria-label="Loading budget data" className="text-center">
+        <div
+          role="status"
+          aria-label="Loading budget data"
+          className="text-center"
+        >
           <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-foreground/20 border-t-foreground" />
           <p className="mt-3 text-sm text-foreground/60">
             Loading your budget...
@@ -168,6 +205,8 @@ export default function Dashboard() {
     );
   }
 
+  const dailyLimitCents = getDailyLimitCents();
+
   return (
     <main className="flex flex-1 flex-col p-4 sm:p-6 lg:p-8">
       <div className="mx-auto w-full max-w-2xl space-y-6">
@@ -186,11 +225,20 @@ export default function Dashboard() {
 
         <DailyLimitDisplay session={session} />
 
+        <SpendingStreak dailySpending={dailySpending} />
+
         <TransactionEntry
           currency={session.currency}
           totalRemainingCents={session.totalRemaining}
+          dailyLimitCents={dailyLimitCents}
           onExpense={handleExpense}
           onIncome={handleIncome}
+        />
+
+        <TransactionHistory
+          transactions={transactions}
+          currency={session.currency}
+          onClearHistory={clearHistory}
         />
 
         <DataManagement session={session} onImport={handleImport} />
