@@ -2,7 +2,7 @@
   "id": "FEAT-005",
   "type": "fix",
   "description": "Review fixes: Fix unreliable progress ring, cap transaction history at 200, evict daily spending records older than 90 days, fix EditBudgetModal stale state, and limit confetti to income >= 100 cents.",
-  "status": "in_progress",
+  "status": "completed",
   "steps": [
     "Add optional initialBudget field to BudgetSession in app/types/budget.ts",
     "Set initialBudget during budget creation in BudgetSetup.tsx",
@@ -30,5 +30,5 @@
     "export PATH=\"/root/.local/share/mise/shims:$PATH\" && cd /projects/sandbox/budget-ai-tracker && npm run build"
   ],
   "blocked_reason": null,
-  "findings": null
+  "findings": "All 5 review issues fixed successfully. The initialBudget field is optional for backward compatibility - older sessions without it fall back to the original heuristic. The progress ring now shows accurate budget consumption when initialBudget is present. Transaction history capped at 200 entries (oldest truncated). Daily spending records evicted when older than 90 days. EditBudgetModal conditionally rendered to reset state on each open. Confetti threshold set at 100 cents minimum for income transactions."
 }
