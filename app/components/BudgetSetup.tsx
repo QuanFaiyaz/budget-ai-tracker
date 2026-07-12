@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { Currency, BudgetSession } from "@/app/types/budget";
+import type { Currency, BudgetSession, SavingsGoalMode } from "@/app/types/budget";
 import { displayToCents, getCurrencySymbol } from "@/app/lib/calculator";
 import CurrencyToggle from "@/app/components/CurrencyToggle";
 
@@ -12,6 +12,7 @@ interface BudgetSetupProps {
 export default function BudgetSetup({ onSetup }: BudgetSetupProps) {
   const [totalRemaining, setTotalRemaining] = useState("");
   const [savingsGoal, setSavingsGoal] = useState("");
+  const [savingsGoalMode, setSavingsGoalMode] = useState<SavingsGoalMode>("spend_to_zero");
   const [endDate, setEndDate] = useState("");
   const [currency, setCurrency] = useState<Currency>("USD");
   const [error, setError] = useState<string | null>(null);
@@ -21,15 +22,20 @@ export default function BudgetSetup({ onSetup }: BudgetSetupProps) {
     setError(null);
 
     const totalCents = displayToCents(totalRemaining);
-    const savingsCents = displayToCents(savingsGoal);
+    const savingsCents = savingsGoalMode === "target_amount" ? displayToCents(savingsGoal) : 0;
 
     if (totalCents <= 0) {
       setError("Total remaining budget must be greater than zero.");
       return;
     }
 
-    if (savingsCents < 0) {
+    if (savingsGoalMode === "target_amount" && savingsCents < 0) {
       setError("Savings goal cannot be negative.");
+      return;
+    }
+
+    if (savingsGoalMode === "target_amount" && savingsCents >= totalCents) {
+      setError("Savings goal must be less than total budget.");
       return;
     }
 
@@ -51,6 +57,7 @@ export default function BudgetSetup({ onSetup }: BudgetSetupProps) {
       savingsGoal: savingsCents,
       endDate,
       currency,
+      savingsGoalMode,
     });
   };
 
@@ -100,27 +107,92 @@ export default function BudgetSetup({ onSetup }: BudgetSetupProps) {
           </p>
         </div>
 
-        <div>
-          <label
-            htmlFor="savings-goal"
-            className="block text-sm font-medium text-foreground mb-1"
-          >
-            Savings Goal ({symbol})
-          </label>
-          <input
-            id="savings-goal"
-            type="text"
-            inputMode="decimal"
-            placeholder="0.00"
-            value={savingsGoal}
-            onChange={(e) => setSavingsGoal(e.target.value)}
-            aria-describedby="savings-goal-desc"
-            className="w-full rounded-lg border border-foreground/20 bg-background px-4 py-2.5 text-foreground placeholder:text-foreground/40 focus:border-foreground/50 focus:outline-none focus:ring-1 focus:ring-foreground/50"
-          />
-          <p id="savings-goal-desc" className="mt-1 text-xs text-foreground/50">
-            Optional amount you want to save by the end date.
+        <fieldset aria-describedby="savings-mode-desc">
+          <legend className="block text-sm font-medium text-foreground mb-2">
+            Savings Goal Mode
+          </legend>
+          <p id="savings-mode-desc" className="mb-3 text-xs text-foreground/50">
+            Choose how you want to manage your budget over the period.
           </p>
-        </div>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <label
+              htmlFor="mode-spend-to-zero"
+              className={`flex cursor-pointer items-center gap-3 rounded-lg border p-3 transition-colors ${
+                savingsGoalMode === "spend_to_zero"
+                  ? "border-foreground bg-foreground/5"
+                  : "border-foreground/20 hover:border-foreground/40"
+              }`}
+            >
+              <input
+                id="mode-spend-to-zero"
+                type="radio"
+                name="savings-goal-mode"
+                value="spend_to_zero"
+                checked={savingsGoalMode === "spend_to_zero"}
+                onChange={() => setSavingsGoalMode("spend_to_zero")}
+                className="h-4 w-4 accent-foreground"
+              />
+              <div>
+                <span className="text-sm font-medium text-foreground">
+                  Spend to Zero
+                </span>
+                <p className="text-xs text-foreground/50">
+                  Budget evenly to zero
+                </p>
+              </div>
+            </label>
+            <label
+              htmlFor="mode-target-amount"
+              className={`flex cursor-pointer items-center gap-3 rounded-lg border p-3 transition-colors ${
+                savingsGoalMode === "target_amount"
+                  ? "border-foreground bg-foreground/5"
+                  : "border-foreground/20 hover:border-foreground/40"
+              }`}
+            >
+              <input
+                id="mode-target-amount"
+                type="radio"
+                name="savings-goal-mode"
+                value="target_amount"
+                checked={savingsGoalMode === "target_amount"}
+                onChange={() => setSavingsGoalMode("target_amount")}
+                className="h-4 w-4 accent-foreground"
+              />
+              <div>
+                <span className="text-sm font-medium text-foreground">
+                  Target Amount
+                </span>
+                <p className="text-xs text-foreground/50">
+                  Save a specific amount
+                </p>
+              </div>
+            </label>
+          </div>
+        </fieldset>
+
+        {savingsGoalMode === "target_amount" && (
+          <div>
+            <label
+              htmlFor="savings-goal"
+              className="block text-sm font-medium text-foreground mb-1"
+            >
+              Savings Goal ({symbol})
+            </label>
+            <input
+              id="savings-goal"
+              type="text"
+              inputMode="decimal"
+              placeholder="0.00"
+              value={savingsGoal}
+              onChange={(e) => setSavingsGoal(e.target.value)}
+              aria-describedby="savings-goal-desc"
+              className="w-full rounded-lg border border-foreground/20 bg-background px-4 py-2.5 text-foreground placeholder:text-foreground/40 focus:border-foreground/50 focus:outline-none focus:ring-1 focus:ring-foreground/50"
+            />
+            <p id="savings-goal-desc" className="mt-1 text-xs text-foreground/50">
+              The amount you want to have remaining at the end date.
+            </p>
+          </div>
+        )}
 
         <div>
           <label

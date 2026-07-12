@@ -1,4 +1,4 @@
-import type { BudgetSession, Currency } from "@/app/types/budget";
+import type { BudgetSession, Currency, SavingsGoalMode } from "@/app/types/budget";
 
 /**
  * Triggers a JSON file download of the budget session state.
@@ -48,6 +48,11 @@ function isValidBudgetSession(data: unknown): data is BudgetSession {
     return false;
   }
 
+  // Validate optional savingsGoalMode if present
+  if (obj.savingsGoalMode !== undefined && !isValidSavingsGoalMode(obj.savingsGoalMode)) {
+    return false;
+  }
+
   return true;
 }
 
@@ -56,6 +61,13 @@ function isValidBudgetSession(data: unknown): data is BudgetSession {
  */
 function isValidCurrency(value: unknown): value is Currency {
   return value === "USD" || value === "PHP";
+}
+
+/**
+ * Type guard to check if a value is a valid SavingsGoalMode.
+ */
+function isValidSavingsGoalMode(value: unknown): value is SavingsGoalMode {
+  return value === "spend_to_zero" || value === "target_amount";
 }
 
 /**

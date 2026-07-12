@@ -33,6 +33,14 @@ function validateStoredData(): boolean {
     ) {
       return false;
     }
+    // Validate optional savingsGoalMode if present
+    if (
+      parsed.savingsGoalMode !== undefined &&
+      parsed.savingsGoalMode !== "spend_to_zero" &&
+      parsed.savingsGoalMode !== "target_amount"
+    ) {
+      return false;
+    }
     return true;
   } catch {
     return false;
