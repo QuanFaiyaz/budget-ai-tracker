@@ -1,0 +1,32 @@
+{
+  "project_type": "Next.js 16 App Router with TypeScript, Tailwind CSS 4, client-side only budget tracker",
+  "language": "TypeScript/React",
+  "build_system": "npm/bun, Next.js 16 with App Router",
+  "test_framework": "No tests exist in the project",
+  "build_command": "bun run build",
+  "test_command": "bun run lint",
+  "verification_instructions": "Run 'bun run build' to verify TypeScript compilation and Next.js build succeeds. Run 'bun run lint' for ESLint checks.",
+  "snapshot_or_generated_files": null,
+  "setup_instructions": "bun install to install dependencies",
+  "environment_constraints": "No npm/node directly available - use 'bun' instead. No test suite exists. No Docker available. Network mode allows common dependencies (bun install works).",
+  "contribution_requirements": "Follow AGENTS.md: Read Next.js docs from node_modules/next/dist/docs/ before writing code. Heed deprecation notices.",
+  "key_patterns": "Components use 'use client' directive. CSS vars for theming (--background, --foreground, --accent-*). Dark mode via 'dark' class on html root. Uses Tailwind CSS 4 with @theme inline block. glass-card utility class for cards. All monetary values stored in cents/centavos as integers.",
+  "relevant_files": [
+    "app/components/TransactionEntry.tsx",
+    "app/globals.css",
+    "app/components/Dashboard.tsx",
+    "app/components/DailyLimitDisplay.tsx",
+    "app/components/DailyLimitChart.tsx",
+    "app/components/SpendingStreak.tsx",
+    "app/components/TransactionHistory.tsx",
+    "app/components/DataManagement.tsx",
+    "app/components/BudgetSetup.tsx",
+    "app/components/OnboardingOverlay.tsx",
+    "app/components/EditBudgetModal.tsx",
+    "app/components/BudgetHealthScore.tsx",
+    "app/components/CurrencyToggle.tsx",
+    "app/context/ThemeContext.tsx",
+    "app/layout.tsx"
+  ],
+  "directory_structure": "app/ - Next.js App Router root; app/components/ - all UI components; app/context/ - ThemeContext provider; app/hooks/ - useLocalStorage, useTransactionHistory; app/lib/ - calculator utilities, export utilities; app/types/ - TypeScript type definitions"
+}

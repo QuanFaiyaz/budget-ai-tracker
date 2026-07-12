@@ -171,7 +171,7 @@ export default function TransactionEntry({
               : "text-foreground/60 hover:text-foreground"
           }`}
         >
-          Unexpected Expense
+          Expense
         </button>
         <button
           type="button"
@@ -189,7 +189,7 @@ export default function TransactionEntry({
               : "text-foreground/60 hover:text-foreground"
           }`}
         >
-          Unexpected Income
+          Income
         </button>
       </nav>
 

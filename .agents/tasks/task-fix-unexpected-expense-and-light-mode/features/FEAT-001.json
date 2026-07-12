@@ -1,0 +1,30 @@
+{
+  "id": "FEAT-001",
+  "type": "fix",
+  "description": "Fix the 'unexpected expense' labeling issue and improve light mode styling across the entire app. These are two distinct UI fixes from the same issue report.",
+  "status": "completed",
+  "steps": [
+    "Run 'bun install' to set up dependencies.",
+    "In app/components/TransactionEntry.tsx, rename the transaction type tabs from 'Unexpected Expense' and 'Unexpected Income' to just 'Expense' and 'Income'. The current labels incorrectly classify all spending as 'unexpected' even when spending within budget. The tabs at lines 131 and 145 need text changes.",
+    "In app/globals.css, fix the light mode glass-card styling. Currently it uses 'rgba(255, 255, 255, 0.6)' background which is invisible on a white page. Change the light mode glass-card to use a light gray background with a visible border and subtle shadow for proper card distinction. For example, use 'background: rgba(245, 245, 245, 0.8)' or a light gradient with a soft border and box-shadow.",
+    "In app/globals.css, improve the light mode CSS variables. The current light mode uses pure white (#ffffff) background which makes cards indistinguishable. Consider a very subtle off-white or light gray body background (like #f9fafb or #fafafa) so glass-card elements with white/near-white backgrounds pop out from the page.",
+    "Review all components that use 'bg-foreground/5' or 'bg-foreground/10' patterns - in light mode with dark foreground (#171717), these produce barely visible backgrounds. Make sure interactive elements, tab backgrounds, toggle tracks, and container backgrounds have enough visual weight in light mode by adjusting the light mode glass-card styling and borders.",
+    "Add a subtle box-shadow to the glass-card class in light mode (e.g., 'box-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06)') to give cards visual depth.",
+    "Run 'bun run build' to verify the build succeeds with no errors.",
+    "Run 'bun run lint' to verify no lint errors."
+  ],
+  "acceptance_criteria": [
+    "Transaction entry tabs display 'Expense' and 'Income' instead of 'Unexpected Expense' and 'Unexpected Income'",
+    "In light mode, glass-card elements are visually distinct from the page background with visible borders and/or shadows",
+    "The light mode has good contrast - text is readable, cards are distinguishable, and interactive elements are clearly visible",
+    "The dark mode remains unchanged and still looks correct",
+    "'bun run build' passes with zero errors",
+    "'bun run lint' passes with zero errors"
+  ],
+  "verification": [
+    "bun run build",
+    "bun run lint"
+  ],
+  "blocked_reason": null,
+  "findings": "Build produces NotImplementedError warnings about worker_threads.Worker options (stdout, stderr, resourceLimits) not being implemented in Bun, but these are non-fatal warnings and the build completes successfully. bun.lock was generated during bun install and committed. Review identified a FOUC issue for system-dark users: added @media (prefers-color-scheme: dark) fallback for .glass-card in globals.css to prevent flash of light-mode card styles before hydration applies the .dark class."
+}
