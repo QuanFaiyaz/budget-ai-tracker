@@ -61,6 +61,11 @@ function isValidBudgetSession(data: unknown): data is BudgetSession {
     return false;
   }
 
+  // Validate optional startDate if present
+  if (obj.startDate !== undefined && typeof obj.startDate !== "string") {
+    return false;
+  }
+
   return true;
 }
 

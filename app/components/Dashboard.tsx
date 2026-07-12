@@ -61,6 +61,10 @@ function validateStoredData(): boolean {
     ) {
       return false;
     }
+    // Validate optional startDate if present
+    if (parsed.startDate !== undefined && typeof parsed.startDate !== "string") {
+      return false;
+    }
     return true;
   } catch {
     return false;
