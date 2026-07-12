@@ -137,7 +137,7 @@ export default function BudgetSetup({ onSetup }: BudgetSetupProps) {
                   Spend to Zero
                 </span>
                 <p className="text-xs text-foreground/50">
-                  Budget evenly until $0
+                  Budget evenly to zero
                 </p>
               </div>
             </label>

@@ -4,6 +4,7 @@ import type { BudgetSession } from "@/app/types/budget";
 import {
   centsToDisplay,
   calculateDailyLimit,
+  getEffectiveSavingsGoalMode,
 } from "@/app/lib/calculator";
 
 interface DailyLimitDisplayProps {
@@ -11,11 +12,10 @@ interface DailyLimitDisplayProps {
 }
 
 export default function DailyLimitDisplay({ session }: DailyLimitDisplayProps) {
-  const { totalRemaining, savingsGoal, endDate, currency, savingsGoalMode } = session;
+  const { totalRemaining, savingsGoal, endDate, currency } = session;
 
-  // When mode is 'target_amount' (or undefined for backward compat with existing data that has savingsGoal > 0),
-  // subtract savings goal from spendable amount
-  const effectiveMode = savingsGoalMode ?? (savingsGoal > 0 ? "target_amount" : "spend_to_zero");
+  // Use centralized helper for mode inference (handles backward compat)
+  const effectiveMode = getEffectiveSavingsGoalMode(session);
   const savingsGoalForCalc = effectiveMode === "target_amount" ? savingsGoal : 0;
   const dailyLimit = calculateDailyLimit(totalRemaining, endDate, savingsGoalForCalc);
 

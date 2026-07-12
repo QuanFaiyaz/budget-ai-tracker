@@ -1,4 +1,4 @@
-import type { Currency, IncomeAllocationResult } from "@/app/types/budget";
+import type { BudgetSession, Currency, IncomeAllocationResult, SavingsGoalMode } from "@/app/types/budget";
 
 /**
  * Returns the currency symbol for the given currency code.
@@ -84,12 +84,23 @@ export function calculateDailyLimit(
     return 0;
   }
 
-  const spendable =
+  const spendable = Math.max(
+    0,
     savingsGoalCents && savingsGoalCents > 0
       ? totalRemainingCents - savingsGoalCents
-      : totalRemainingCents;
+      : totalRemainingCents
+  );
 
   return Math.floor(spendable / daysLeft);
+}
+
+/**
+ * Determines the effective savings goal mode for a session.
+ * When mode is explicitly set, returns that value.
+ * For backward compatibility (mode is undefined), infers from the savingsGoal amount.
+ */
+export function getEffectiveSavingsGoalMode(session: BudgetSession): SavingsGoalMode {
+  return session.savingsGoalMode ?? (session.savingsGoal > 0 ? "target_amount" : "spend_to_zero");
 }
 
 /**
