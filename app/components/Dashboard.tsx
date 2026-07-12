@@ -53,6 +53,14 @@ function validateStoredData(): boolean {
     ) {
       return false;
     }
+    // Validate optional initialBudget if present
+    if (
+      parsed.initialBudget !== undefined &&
+      (typeof parsed.initialBudget !== "number" ||
+        !Number.isInteger(parsed.initialBudget))
+    ) {
+      return false;
+    }
     return true;
   } catch {
     return false;
@@ -276,12 +284,14 @@ export default function Dashboard() {
 
       <OnboardingOverlay />
 
-      <EditBudgetModal
-        session={session}
-        isOpen={isEditModalOpen}
-        onClose={() => setIsEditModalOpen(false)}
-        onSave={handleEditSave}
-      />
+      {isEditModalOpen && (
+        <EditBudgetModal
+          session={session}
+          isOpen={isEditModalOpen}
+          onClose={() => setIsEditModalOpen(false)}
+          onSave={handleEditSave}
+        />
+      )}
     </main>
   );
 }

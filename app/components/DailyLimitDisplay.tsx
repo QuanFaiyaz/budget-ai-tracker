@@ -30,25 +30,34 @@ export default function DailyLimitDisplay({ session }: DailyLimitDisplayProps) {
   const daysLeft = Math.max(0, Math.ceil(diffMs / (1000 * 60 * 60 * 24)));
 
   // Calculate budget consumption percentage
-  // Use the spendable budget: totalRemaining + what has been spent so far
-  // Since we do not have a start date, approximate total period as 30 days
-  const totalPeriodDays = daysLeft > 0 ? Math.max(daysLeft, 1) : 30;
+  // Use initialBudget if available for accurate calculation, otherwise fall back to heuristic
   const spendable = Math.max(0, totalRemaining - savingsGoalForCalc);
-  // Budget consumed: proportion of time elapsed vs money remaining
-  // expectedRemaining at this point = (daysLeft / totalPeriodDays) * initialBudget
-  // Since we lack initialBudget, estimate consumption as:
-  // If daily limit * daysLeft represents what is still available,
-  // then consumption = 1 - (available / (available + what has been consumed))
-  // Simplify: use how close totalRemaining is to savingsGoal
-  const totalSpendableBudget = spendable + dailyLimit * (totalPeriodDays - daysLeft);
-  const budgetConsumedPercent =
-    totalSpendableBudget > 0
-      ? ((totalSpendableBudget - spendable) / totalSpendableBudget) * 100
-      : 0;
+  let budgetConsumedPercent: number;
+
+  if (session.initialBudget && session.initialBudget > 0) {
+    // Accurate calculation using stored initial budget
+    const initialSpendable = Math.max(0, session.initialBudget - savingsGoalForCalc);
+    budgetConsumedPercent =
+      initialSpendable > 0
+        ? ((initialSpendable - spendable) / initialSpendable) * 100
+        : 0;
+  } else {
+    // Fallback heuristic for sessions created before initialBudget was tracked
+    const totalPeriodDays = daysLeft > 0 ? Math.max(daysLeft, 1) : 30;
+    const totalSpendableBudget = spendable + dailyLimit * (totalPeriodDays - daysLeft);
+    budgetConsumedPercent =
+      totalSpendableBudget > 0
+        ? ((totalSpendableBudget - spendable) / totalSpendableBudget) * 100
+        : 0;
+  }
+
+  // Clamp between 0 and 100
+  budgetConsumedPercent = Math.max(0, Math.min(100, budgetConsumedPercent));
 
   // Days remaining progress - show how far into the period we are
   // Approximate total period based on a 30-day cycle (common budgeting period)
-  const estimatedTotalDays = Math.max(daysLeft + Math.round(totalPeriodDays * 0.5), daysLeft + 1);
+  const totalPeriodForDays = daysLeft > 0 ? Math.max(daysLeft, 1) : 30;
+  const estimatedTotalDays = Math.max(daysLeft + Math.round(totalPeriodForDays * 0.5), daysLeft + 1);
   const daysElapsed = Math.max(0, estimatedTotalDays - daysLeft);
   const daysProgressPercent =
     estimatedTotalDays > 0

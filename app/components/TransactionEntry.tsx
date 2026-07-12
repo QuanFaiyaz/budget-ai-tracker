@@ -114,8 +114,11 @@ export default function TransactionEntry({
             : "Income added to daily budget."
         );
         setFeedbackType("income");
-        fireConfetti();
-        setShowCheckmark(true);
+        // Only fire confetti for meaningful income amounts (>= $1 / P1)
+        if (cents >= 100) {
+          fireConfetti();
+          setShowCheckmark(true);
+        }
       }
 
       setAmount("");

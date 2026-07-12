@@ -1,0 +1,29 @@
+{
+  "id": "FEAT-001",
+  "type": "chore",
+  "description": "Install dependencies and set up dark/light mode infrastructure. Install canvas-confetti for confirmation animations and set up class-based dark mode toggle with ThemeProvider context so all subsequent features can use the theme system.",
+  "status": "completed",
+  "steps": [
+    "Install canvas-confetti (npm install canvas-confetti && npm install -D @types/canvas-confetti) for later use in confirmation animations.",
+    "Modify app/globals.css to support class-based dark mode: Add a .dark class on :root that sets --background: #0a0a0a and --foreground: #ededed. Keep the prefers-color-scheme as fallback but also support the explicit .dark class on <html>. Add additional CSS variables for accent colors (--accent-green, --accent-red, --accent-yellow, --accent-blue) that change with dark/light mode. Register them in @theme inline block.",
+    "Create app/context/ThemeContext.tsx: A React context + provider that reads theme preference from localStorage key 'theme-preference' (values: 'light', 'dark', 'system'). On mount, applies or removes the 'dark' class on document.documentElement based on preference (if 'system', use matchMedia). Provide toggle function and current theme value.",
+    "Create app/components/ThemeToggle.tsx: A button with sun/moon SVG icon that cycles through light/dark/system modes using the ThemeContext. Style with existing Tailwind patterns.",
+    "Update app/layout.tsx to wrap children with the ThemeProvider. Add suppressHydrationWarning to html tag since class may differ server vs client.",
+    "Update app/components/Dashboard.tsx to include the ThemeToggle button in the header area next to the CurrencyToggle.",
+    "Run npm run lint and npm run build to confirm everything compiles."
+  ],
+  "acceptance_criteria": [
+    "npm run build passes with zero errors",
+    "npm run lint passes with zero errors",
+    "ThemeToggle component renders in the dashboard header",
+    "Clicking the toggle switches between light/dark/system and persists in localStorage",
+    "The dark class is applied/removed on the html element correctly",
+    "CSS variables change appropriately for both themes"
+  ],
+  "verification": [
+    "export PATH=\"/root/.local/share/mise/shims:$PATH\" && cd /projects/sandbox/budget-ai-tracker && npm run lint",
+    "export PATH=\"/root/.local/share/mise/shims:$PATH\" && cd /projects/sandbox/budget-ai-tracker && npm run build"
+  ],
+  "blocked_reason": null,
+  "findings": "Used lazy initializer pattern (getStoredTheme passed as function to useState) instead of useEffect-based setState to avoid react-hooks/set-state-in-effect lint error. The applyThemeClass is called from a useEffect that depends on the theme state. The .dark class approach works by placing .dark on the html element and using :root:not(.light) in the @media prefers-color-scheme fallback to avoid conflicts."
+}

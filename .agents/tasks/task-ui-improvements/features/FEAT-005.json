@@ -1,0 +1,34 @@
+{
+  "id": "FEAT-005",
+  "type": "fix",
+  "description": "Review fixes: Fix unreliable progress ring, cap transaction history at 200, evict daily spending records older than 90 days, fix EditBudgetModal stale state, and limit confetti to income >= 100 cents.",
+  "status": "in_progress",
+  "steps": [
+    "Add optional initialBudget field to BudgetSession in app/types/budget.ts",
+    "Set initialBudget during budget creation in BudgetSetup.tsx",
+    "Use initialBudget for accurate progress ring in DailyLimitDisplay.tsx",
+    "Cap transactions at 200 in useTransactionHistory.ts",
+    "Evict daily spending records older than 90 days in useTransactionHistory.ts",
+    "Conditionally render EditBudgetModal in Dashboard.tsx",
+    "Only fire confetti for income >= 100 cents in TransactionEntry.tsx",
+    "Update validateStoredData in Dashboard.tsx to handle optional initialBudget",
+    "Update isValidBudgetSession in export.ts to handle optional initialBudget",
+    "Run npm run lint and npm run build to verify"
+  ],
+  "acceptance_criteria": [
+    "npm run build passes with zero errors",
+    "npm run lint passes with zero errors",
+    "BudgetSession has optional initialBudget field",
+    "Progress ring uses initialBudget when available, falls back to heuristic",
+    "Transaction history is capped at 200 entries",
+    "Daily spending records older than 90 days are evicted",
+    "EditBudgetModal is conditionally rendered (unmounted when closed)",
+    "Confetti only fires for income amounts >= 100 cents"
+  ],
+  "verification": [
+    "export PATH=\"/root/.local/share/mise/shims:$PATH\" && cd /projects/sandbox/budget-ai-tracker && npm run lint",
+    "export PATH=\"/root/.local/share/mise/shims:$PATH\" && cd /projects/sandbox/budget-ai-tracker && npm run build"
+  ],
+  "blocked_reason": null,
+  "findings": null
+}

@@ -10,6 +10,7 @@ export interface BudgetSession {
   endDate: string; // ISO Date
   currency: Currency; // Currency preference
   savingsGoalMode?: SavingsGoalMode; // Optional for backward compatibility
+  initialBudget?: number; // Original budget at creation time (cents), optional for backward compat
 }
 
 export interface IncomeAllocationResult {
