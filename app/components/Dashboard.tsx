@@ -14,10 +14,13 @@ import CurrencyToggle from "@/app/components/CurrencyToggle";
 import ThemeToggle from "@/app/components/ThemeToggle";
 import BudgetSetup from "@/app/components/BudgetSetup";
 import DailyLimitDisplay from "@/app/components/DailyLimitDisplay";
+import DailyLimitChart from "@/app/components/DailyLimitChart";
 import TransactionEntry from "@/app/components/TransactionEntry";
 import TransactionHistory from "@/app/components/TransactionHistory";
 import SpendingStreak from "@/app/components/SpendingStreak";
 import DataManagement from "@/app/components/DataManagement";
+import OnboardingOverlay from "@/app/components/OnboardingOverlay";
+import EditBudgetModal from "@/app/components/EditBudgetModal";
 
 const STORAGE_KEY = "budget-session";
 
@@ -81,6 +84,8 @@ export default function Dashboard() {
   );
 
   const [hasError, setHasError] = useState(() => !validateStoredData());
+
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
   const { transactions, dailySpending, addTransaction, clearHistory } =
     useTransactionHistory();
@@ -151,6 +156,11 @@ export default function Dashboard() {
     }
   };
 
+  const handleEditSave = (updates: Partial<BudgetSession>) => {
+    if (!session) return;
+    setSession({ ...session, ...updates });
+  };
+
   if (!isHydrated) {
     return (
       <main className="flex flex-1 items-center justify-center p-6">
@@ -215,6 +225,14 @@ export default function Dashboard() {
             Budget Tracker
           </h1>
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setIsEditModalOpen(true)}
+              className="rounded-lg border border-foreground/20 px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-foreground/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+              aria-label="Edit budget parameters"
+            >
+              Edit Budget
+            </button>
             <ThemeToggle />
             <CurrencyToggle
               currency={session.currency}
@@ -224,6 +242,8 @@ export default function Dashboard() {
         </header>
 
         <DailyLimitDisplay session={session} />
+
+        <DailyLimitChart dailySpending={dailySpending} />
 
         <SpendingStreak dailySpending={dailySpending} />
 
@@ -253,6 +273,15 @@ export default function Dashboard() {
           </button>
         </footer>
       </div>
+
+      <OnboardingOverlay />
+
+      <EditBudgetModal
+        session={session}
+        isOpen={isEditModalOpen}
+        onClose={() => setIsEditModalOpen(false)}
+        onSave={handleEditSave}
+      />
     </main>
   );
 }

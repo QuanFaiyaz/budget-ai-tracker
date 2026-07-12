@@ -1,0 +1,31 @@
+{
+  "id": "FEAT-004",
+  "type": "feat",
+  "description": "Daily limit trend chart (sparkline), onboarding walkthrough for first-time users, and edit budget parameters post-setup. This feature adds data visualization, user guidance, and budget editing capabilities.",
+  "status": "in_progress",
+  "steps": [
+    "Create app/components/DailyLimitChart.tsx: A small SVG sparkline/bar chart showing the daily limit over recent days. Data source: daily-spending records from localStorage (stored in FEAT-003). Show last 7-14 days as small bars or a line. Use inline SVG with polyline/rect elements. Color bars green when under limit, red when over. If no historical data yet, show a placeholder message.",
+    "Integrate DailyLimitChart into the DailyLimitDisplay section or as its own card below it in Dashboard.tsx.",
+    "Create app/components/OnboardingOverlay.tsx: A modal/overlay that shows a 3-step walkthrough for first-time users. Step 1: explains the daily limit display. Step 2: explains transaction entry. Step 3: explains data management. Use dots/indicators for current step, Next/Back/Done buttons. Style with glassmorphism backdrop. Check localStorage key 'onboarding-seen'; if not set, show overlay on mount. Set key to 'true' on completion or skip.",
+    "Add OnboardingOverlay to Dashboard.tsx, rendered conditionally based on localStorage flag.",
+    "Create app/components/EditBudgetModal.tsx: A modal that allows editing endDate and savingsGoal (and savingsGoalMode) without fully resetting. Pre-fill with current session values. On save, update the session via setSession. Validate same as BudgetSetup (end date must be future, savings < total). Style consistently with existing form patterns.",
+    "Add an 'Edit Budget' button in the Dashboard header (near the CurrencyToggle/ThemeToggle). Clicking opens EditBudgetModal.",
+    "Update Dashboard.tsx to manage modal state for EditBudgetModal and pass session + onSave handler.",
+    "Run npm run lint and npm run build to verify."
+  ],
+  "acceptance_criteria": [
+    "npm run build passes with zero errors",
+    "npm run lint passes with zero errors",
+    "A sparkline chart shows daily limit trends with colored indicators",
+    "First-time users see an onboarding overlay explaining key sections",
+    "Onboarding can be stepped through and dismissed, with preference saved to localStorage",
+    "Edit Budget button opens a modal that lets users change end date and savings goal",
+    "Edited values are validated and saved back to the session"
+  ],
+  "verification": [
+    "export PATH=\"/root/.local/share/mise/shims:$PATH\" && cd /projects/sandbox/budget-ai-tracker && npm run lint",
+    "export PATH=\"/root/.local/share/mise/shims:$PATH\" && cd /projects/sandbox/budget-ai-tracker && npm run build"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}
