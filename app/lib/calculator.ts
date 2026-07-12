@@ -64,12 +64,13 @@ export function displayToCents(display: string): number {
 
 /**
  * Calculates the daily spending limit in cents by dividing
- * the remaining budget by the number of days left.
+ * the remaining budget (minus savings goal) by the number of days left.
  * Returns 0 if end date is today or in the past.
  */
 export function calculateDailyLimit(
   totalRemainingCents: number,
-  endDate: string
+  endDate: string,
+  savingsGoalCents?: number
 ): number {
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -83,7 +84,12 @@ export function calculateDailyLimit(
     return 0;
   }
 
-  return Math.floor(totalRemainingCents / daysLeft);
+  const spendable =
+    savingsGoalCents && savingsGoalCents > 0
+      ? totalRemainingCents - savingsGoalCents
+      : totalRemainingCents;
+
+  return Math.floor(spendable / daysLeft);
 }
 
 /**

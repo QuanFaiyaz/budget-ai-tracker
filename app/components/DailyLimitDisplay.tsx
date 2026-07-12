@@ -11,9 +11,13 @@ interface DailyLimitDisplayProps {
 }
 
 export default function DailyLimitDisplay({ session }: DailyLimitDisplayProps) {
-  const { totalRemaining, savingsGoal, endDate, currency } = session;
+  const { totalRemaining, savingsGoal, endDate, currency, savingsGoalMode } = session;
 
-  const dailyLimit = calculateDailyLimit(totalRemaining, endDate);
+  // When mode is 'target_amount' (or undefined for backward compat with existing data that has savingsGoal > 0),
+  // subtract savings goal from spendable amount
+  const effectiveMode = savingsGoalMode ?? (savingsGoal > 0 ? "target_amount" : "spend_to_zero");
+  const savingsGoalForCalc = effectiveMode === "target_amount" ? savingsGoal : 0;
+  const dailyLimit = calculateDailyLimit(totalRemaining, endDate, savingsGoalForCalc);
 
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -65,7 +69,11 @@ export default function DailyLimitDisplay({ session }: DailyLimitDisplayProps) {
             Savings Goal
           </p>
           <p className="mt-1 text-xl font-semibold text-foreground">
-            {centsToDisplay(savingsGoal, currency)}
+            {effectiveMode === "spend_to_zero" ? (
+              <span className="text-foreground/70">Spend to Zero</span>
+            ) : (
+              centsToDisplay(savingsGoal, currency)
+            )}
           </p>
         </div>
       </div>
