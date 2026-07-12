@@ -66,10 +66,13 @@ export default function DailyLimitChart({
     return { x, y, limitY, isOverLimit, record };
   });
 
+  // Build paths only when we have at least 2 points (single point renders dot only)
+  const hasMultiplePoints = points.length >= 2;
+
   // Build the spending line path
-  const spendingLinePath = points
-    .map((p, i) => `${i === 0 ? "M" : "L"} ${p.x} ${p.y}`)
-    .join(" ");
+  const spendingLinePath = hasMultiplePoints
+    ? points.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x} ${p.y}`).join(" ")
+    : "";
 
   // Build the limit reference line path (dashed)
   const limitLinePath = points
@@ -77,7 +80,9 @@ export default function DailyLimitChart({
     .join(" ");
 
   // Build the area fill below the spending line
-  const areaPath = `${spendingLinePath} L ${points[points.length - 1].x} ${paddingTop + plotHeight} L ${points[0].x} ${paddingTop + plotHeight} Z`;
+  const areaPath = hasMultiplePoints
+    ? `${spendingLinePath} L ${points[points.length - 1].x} ${paddingTop + plotHeight} L ${points[0].x} ${paddingTop + plotHeight} Z`
+    : "";
 
   // Build colored line segments between points
   const lineSegments: Array<{
@@ -88,8 +93,8 @@ export default function DailyLimitChart({
   for (let i = 0; i < points.length - 1; i++) {
     const from = points[i];
     const to = points[i + 1];
-    // A segment is "over limit" if either endpoint is over limit
-    const segmentOver = from.isOverLimit || to.isOverLimit;
+    // A segment is colored based on the starting point to avoid forward-bleeding
+    const segmentOver = from.isOverLimit;
     lineSegments.push({
       d: `M ${from.x} ${from.y} L ${to.x} ${to.y}`,
       isOverLimit: segmentOver,
@@ -97,12 +102,14 @@ export default function DailyLimitChart({
     });
   }
 
-  // Format date label
+  // Format date label from "YYYY-MM-DD" string without Date construction
+  // to avoid timezone-related hydration mismatches between server and client
+  const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const formatDateLabel = (dateStr: string): string => {
-    const date = new Date(dateStr + "T00:00:00");
-    const day = date.getDate();
-    const month = date.toLocaleDateString("en-US", { month: "short" });
-    return `${month} ${day}`;
+    const parts = dateStr.split("-");
+    const monthIndex = parseInt(parts[1], 10) - 1;
+    const day = parseInt(parts[2], 10);
+    return `${monthNames[monthIndex]} ${day}`;
   };
 
   // Determine which labels to show to avoid crowding
@@ -142,12 +149,14 @@ export default function DailyLimitChart({
             );
           })}
 
-          {/* Area fill below spending line (subtle) */}
-          <path
-            d={areaPath}
-            fill="currentColor"
-            fillOpacity={0.04}
-          />
+          {/* Area fill below spending line (subtle, only with 2+ points) */}
+          {hasMultiplePoints && (
+            <path
+              d={areaPath}
+              fill="currentColor"
+              fillOpacity={0.04}
+            />
+          )}
 
           {/* Daily limit reference line (dashed) */}
           <path
