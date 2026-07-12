@@ -1,0 +1,34 @@
+{
+  "id": "FEAT-003",
+  "type": "feat",
+  "description": "Transaction history, color-coded transaction feedback, quick-add expense buttons, confirmation animations (confetti), and spending streak indicator. This feature extends the data model to persist transactions and adds rich transaction UX.",
+  "status": "completed",
+  "steps": [
+    "Extend app/types/budget.ts: Add a Transaction interface { id: string; type: TransactionType; amountCents: number; timestamp: string; note?: string }. Add a TransactionHistory interface or just use Transaction[]. Add a DailySpendingRecord interface { date: string; totalSpentCents: number; dailyLimitCents: number } for tracking spending streaks.",
+    "Create app/hooks/useTransactionHistory.ts: A hook that stores transactions in localStorage under key 'transaction-history'. Provides addTransaction, getRecentTransactions(limit), and clearHistory functions. Also stores daily spending records under 'daily-spending' for streak calculation.",
+    "Update app/components/Dashboard.tsx: Integrate useTransactionHistory. When handleExpense or handleIncome is called, also log the transaction to history. Pass transactions and a callback to child components.",
+    "Create app/components/TransactionHistory.tsx: Displays recent transactions (last 10-20) in a scrollable list. Each item shows: type icon (arrow up for income, arrow down for expense), amount (color-coded: red for expense, green for income), relative timestamp. Use glassmorphism card styling consistent with FEAT-002. Include a 'Clear History' button.",
+    "Add quick-add expense pill buttons to app/components/TransactionEntry.tsx: Below the amount input field, add a row of tap-friendly pill buttons for common amounts ($5, $10, $20, $50 for USD; 100, 250, 500, 1000 for PHP). Clicking a pill sets the amount input to that value. Style as rounded-full pills with border, on click they briefly highlight.",
+    "Add color-coded transaction feedback in TransactionEntry.tsx: When an expense is recorded, show a brief red pulse animation on the feedback message. When income is recorded, show a green pulse. Use CSS animations (keyframes for a quick scale-up-and-fade or border-pulse effect).",
+    "Integrate canvas-confetti: After a successful transaction is recorded AND the user is still under their daily limit, trigger a brief confetti burst. Import canvas-confetti and call it in the processTransaction success path. Add a simple checkmark animation (CSS keyframe that draws a checkmark with stroke-dashoffset) for the feedback area.",
+    "Create app/components/SpendingStreak.tsx: Calculate consecutive days where spending was at or below the daily limit. Show as a badge: flame/star icon + number of days + label 'day streak'. If streak is 0, show encouragement. Display in the Dashboard between DailyLimitDisplay and TransactionEntry.",
+    "Update Dashboard.tsx to render TransactionHistory and SpendingStreak in the layout.",
+    "Run npm run lint and npm run build to verify."
+  ],
+  "acceptance_criteria": [
+    "npm run build passes with zero errors",
+    "npm run lint passes with zero errors",
+    "Transactions are persisted to localStorage and displayed in a history list",
+    "Quick-add buttons appear below amount input and populate the input field when clicked",
+    "Expense feedback shows red styling/pulse, income shows green",
+    "Confetti fires when a transaction is recorded while under daily limit",
+    "Spending streak badge shows the current streak count",
+    "Transaction history shows recent items with type, amount, and time"
+  ],
+  "verification": [
+    "export PATH=\"/root/.local/share/mise/shims:$PATH\" && cd /projects/sandbox/budget-ai-tracker && npm run lint",
+    "export PATH=\"/root/.local/share/mise/shims:$PATH\" && cd /projects/sandbox/budget-ai-tracker && npm run build"
+  ],
+  "blocked_reason": null,
+  "findings": "TransactionEntry now requires a new prop dailyLimitCents (number) passed from Dashboard. Dashboard computes this via getDailyLimitCents() helper using calculateDailyLimit. The useTransactionHistory hook stores transactions under 'transaction-history' and daily spending under 'daily-spending' localStorage keys. Confetti fires on income always and on expense only when the expense amount is within the daily limit and remaining stays non-negative. Quick-add buttons only show for the expense tab. SpendingStreak is rendered between DailyLimitDisplay and TransactionEntry in the Dashboard layout."
+}

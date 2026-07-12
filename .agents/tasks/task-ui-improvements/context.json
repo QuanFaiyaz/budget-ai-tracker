@@ -1,0 +1,30 @@
+{
+  "project_type": "Next.js 16.2.4 App Router budget tracking SPA with localStorage persistence",
+  "language": "TypeScript (strict mode)",
+  "build_system": "npm with Next.js build. Node v22 available via mise shims (PATH must include /root/.local/share/mise/shims). No format script exists. Bun 1.2.14 also available but npm is canonical.",
+  "test_framework": "None installed. No test infrastructure exists.",
+  "build_command": "export PATH=\"/root/.local/share/mise/shims:$PATH\" && cd /projects/sandbox/budget-ai-tracker && npm run build",
+  "test_command": "export PATH=\"/root/.local/share/mise/shims:$PATH\" && cd /projects/sandbox/budget-ai-tracker && npm run lint",
+  "verification_instructions": "1. Run npm run lint (must pass with zero errors). 2. Run npm run build (must compile and generate static pages successfully).",
+  "snapshot_or_generated_files": null,
+  "setup_instructions": "export PATH=\"/root/.local/share/mise/shims:$PATH\" to get node/npm. node_modules already installed.",
+  "environment_constraints": "OPEN_INTERNET network mode. Node 22 via mise shims. No test framework. AGENTS.md warns that Next.js 16 may have breaking changes - check node_modules/next/dist/docs/ before using unfamiliar APIs.",
+  "contribution_requirements": "Must pass npm run lint and npm run build with zero errors. Use Tailwind CSS v4 (imports via @import 'tailwindcss' in globals.css, uses @theme inline block). Follow existing patterns: 'use client' components, semantic HTML, aria labels.",
+  "key_patterns": "All components are client components ('use client'). State stored in localStorage via useLocalStorage hook with 'budget-session' key. Money stored in cents (integers). Currency is USD or PHP. Calculator module handles all math. Dashboard is the root component that orchestrates state. Uses CSS variables --background/--foreground with prefers-color-scheme media query. Tailwind v4 with @theme inline for custom colors.",
+  "relevant_files": [
+    "app/components/Dashboard.tsx",
+    "app/components/DailyLimitDisplay.tsx",
+    "app/components/TransactionEntry.tsx",
+    "app/components/BudgetSetup.tsx",
+    "app/components/DataManagement.tsx",
+    "app/components/CurrencyToggle.tsx",
+    "app/types/budget.ts",
+    "app/lib/calculator.ts",
+    "app/lib/export.ts",
+    "app/hooks/useLocalStorage.ts",
+    "app/globals.css",
+    "app/layout.tsx",
+    "app/page.tsx"
+  ],
+  "directory_structure": "app/ - App Router root. app/components/ - all UI components. app/lib/ - calculator.ts (math), export.ts (JSON import/export). app/hooks/ - useLocalStorage.ts. app/types/ - budget.ts (all type defs). public/ - static assets."
+}

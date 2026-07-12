@@ -53,6 +53,14 @@ function isValidBudgetSession(data: unknown): data is BudgetSession {
     return false;
   }
 
+  // Validate optional initialBudget if present
+  if (
+    obj.initialBudget !== undefined &&
+    (typeof obj.initialBudget !== "number" || !Number.isInteger(obj.initialBudget))
+  ) {
+    return false;
+  }
+
   return true;
 }
 

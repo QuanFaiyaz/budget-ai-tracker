@@ -58,6 +58,7 @@ export default function BudgetSetup({ onSetup }: BudgetSetupProps) {
       endDate,
       currency,
       savingsGoalMode,
+      initialBudget: totalCents,
     });
   };
 
