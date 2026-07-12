@@ -26,5 +26,5 @@
     "bun run lint"
   ],
   "blocked_reason": null,
-  "findings": "Build produces NotImplementedError warnings about worker_threads.Worker options (stdout, stderr, resourceLimits) not being implemented in Bun, but these are non-fatal warnings and the build completes successfully. bun.lock was generated during bun install and committed."
+  "findings": "Build produces NotImplementedError warnings about worker_threads.Worker options (stdout, stderr, resourceLimits) not being implemented in Bun, but these are non-fatal warnings and the build completes successfully. bun.lock was generated during bun install and committed. Review identified a FOUC issue for system-dark users: added @media (prefers-color-scheme: dark) fallback for .glass-card in globals.css to prevent flash of light-mode card styles before hydration applies the .dark class."
 }
