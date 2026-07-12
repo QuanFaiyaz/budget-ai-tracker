@@ -1,36 +1,58 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Local-First Budget Tracker
+
+## Project Overview
+
+A privacy-focused, client-side budget management tool built with Next.js. This application runs entirely in your browser with no server-side data storage, giving you full control over your financial information. It supports both USD and PHP currencies and uses LocalStorage for persistence, ensuring your data never leaves your device.
 
 ## Getting Started
 
-First, run the development server:
+1. **Clone the repository:**
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+   ```bash
+   git clone https://github.com/QuanFaiyaz/budget-ai-tracker.git
+   cd budget-ai-tracker
+   ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+2. **Install dependencies:**
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+   ```bash
+   npm install
+   ```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+3. **Start the development server:**
 
-## Learn More
+   ```bash
+   npm run dev
+   ```
 
-To learn more about Next.js, take a look at the following resources:
+4. **Open the app:**
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+   Visit [http://localhost:3000](http://localhost:3000) in your browser to start managing your budget.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Key Features
 
-## Deploy on Vercel
+- **Currency Toggle (USD/PHP)** - Switch between US Dollar and Philippine Peso at any time
+- **LocalStorage Persistence** - Your budget data is saved locally in the browser and persists between sessions
+- **Cross-Tab Synchronization** - Changes made in one tab are automatically reflected in other open tabs
+- **Daily Spending Limit Calculation** - Automatically calculates how much you can spend each day based on your budget and remaining days
+- **Unexpected Expense/Income Handling** - Quickly log one-off expenses or income that fall outside your regular budget
+- **JSON Export/Import** - Export your data as a portable JSON file and import it on any device
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Data Management
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Your budget data is stored in your browser's LocalStorage. This means:
+
+- **Export your data regularly.** Use the Export feature to save a JSON backup of all your budget information. This file can be imported later to restore your data on any device or browser.
+- **Clearing your browser cache will erase all your progress.** If you clear your browsing data, reset your browser, or switch to a new device, your budget information will be lost unless you have an exported backup.
+- **Import to restore.** Use the Import feature to load a previously exported JSON file and pick up right where you left off.
+
+We strongly recommend exporting your data after making significant changes to ensure you always have a recent backup.
+
+## Technical Details
+
+This application uses an **integer-based math approach** for all financial calculations to ensure accuracy:
+
+- All monetary amounts are stored internally as integers representing the smallest currency unit (cents for USD, centavos for PHP).
+- This eliminates floating-point rounding errors that are common when working with decimal currency values (e.g., `0.1 + 0.2 !== 0.3` in standard floating-point arithmetic).
+- Amounts are converted to their display format (with decimal places) only at the presentation layer.
+- This approach guarantees that calculations such as splitting budgets, summing transactions, and computing daily limits produce exact results every time.
