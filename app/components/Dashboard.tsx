@@ -61,9 +61,15 @@ function validateStoredData(): boolean {
     ) {
       return false;
     }
-    // Validate optional startDate if present
-    if (parsed.startDate !== undefined && typeof parsed.startDate !== "string") {
-      return false;
+    // Validate optional startDate if present (must be a valid YYYY-MM-DD date)
+    if (parsed.startDate !== undefined) {
+      if (
+        typeof parsed.startDate !== "string" ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(parsed.startDate) ||
+        isNaN(Date.parse(parsed.startDate))
+      ) {
+        return false;
+      }
     }
     return true;
   } catch {

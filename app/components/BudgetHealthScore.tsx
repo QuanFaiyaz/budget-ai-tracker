@@ -155,9 +155,13 @@ export default function BudgetHealthScore({
   let spendingRatio: number;
 
   if (initialBudget && initialBudget > 0 && startDate && endDate) {
-    // Accurate calculation using the original budget and full period
+    // Accurate calculation using the original budget and full period.
+    // Compute daysElapsed directly from startDate to today to avoid drift
+    // relative to the parent's daysLeft calculation.
     const totalPeriodDays = daysBetween(startDate, endDate);
-    const daysElapsed = totalPeriodDays - daysLeft;
+    const today = new Date();
+    const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+    const daysElapsed = Math.max(0, daysBetween(startDate, todayStr));
 
     // How much should have been spent per day (excluding savings)
     const spendableBudget = Math.max(0, initialBudget - savingsGoal);
@@ -178,16 +182,19 @@ export default function BudgetHealthScore({
       spendingRatio = actualSpent / expectedSpent;
     }
   } else {
-    // Fallback for sessions without initialBudget or startDate (backward compat)
-    // Use a simple comparison: if totalRemaining < savingsGoal, clearly over budget
-    // Otherwise estimate based on dailyLimit and daysLeft
+    // Fallback for legacy sessions without initialBudget or startDate.
+    // NOTE: This path suffers from inherent circularity that cannot be fixed
+    // without data migration. Because dailyLimit is derived from
+    // totalRemaining / daysLeft, the formula expectedRemaining = dailyLimit *
+    // daysLeft + savingsGoal simplifies back to approximately totalRemaining,
+    // making spendingRatio always near 1.0 ("On Track"). This is acceptable as
+    // degraded behavior for pre-migration sessions that lack the reference data
+    // needed for an accurate calculation.
     const expectedRemaining = dailyLimit * daysLeft + savingsGoal;
 
     if (expectedRemaining <= 0) {
       spendingRatio = totalRemaining <= 0 ? 1.5 : 0.5;
     } else {
-      // If remaining matches expected, ratio = 1.0
-      // If remaining is less than expected, we spent more than planned
       const deficit = expectedRemaining - totalRemaining;
       spendingRatio = 1 + deficit / expectedRemaining;
     }
