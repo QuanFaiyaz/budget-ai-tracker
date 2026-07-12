@@ -1,0 +1,7 @@
+{
+  "task_id": "task-fix-unexpected-expense-and-light-mode",
+  "task_description": "Fix two issues: (1) Expenses within budget are incorrectly labeled as 'unexpected expense' - rename transaction tabs to just 'Expense'/'Income'. (2) Light mode styling is poor - improve glass-card visibility, page background contrast, and overall light theme appearance.",
+  "status": "in_progress",
+  "feature_order": ["FEAT-001"],
+  "blocked_reason": null
+}
