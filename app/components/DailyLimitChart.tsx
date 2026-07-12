@@ -41,12 +41,13 @@ export default function DailyLimitChart({
   const plotWidth = chartWidth - paddingLeft - paddingRight;
   const plotHeight = chartHeight - paddingTop - paddingBottom;
 
-  // Find the max value for scaling (ensure some headroom)
+  // Find the max value for scaling (ensure some headroom, floor of 1 to prevent NaN)
   const maxValue =
     Math.max(
       ...recentRecords.map((r) =>
         Math.max(r.totalSpentCents, r.dailyLimitCents)
-      )
+      ),
+      1
     ) * 1.1;
 
   // Calculate positions for each data point
@@ -203,10 +204,13 @@ export default function DailyLimitChart({
           {/* X-axis date labels */}
           {points.map((p, i) => {
             // Show first, last, and every labelInterval-th label
-            const showLabel =
-              i === 0 ||
-              i === points.length - 1 ||
-              i % labelInterval === 0;
+            // Skip interval labels that fall within 1 index of the last label to prevent overlap
+            const isFirst = i === 0;
+            const isLast = i === points.length - 1;
+            const isInterval = i % labelInterval === 0;
+            const tooCloseToLast =
+              !isFirst && !isLast && i >= points.length - 2;
+            const showLabel = isFirst || isLast || (isInterval && !tooCloseToLast);
             if (!showLabel) return null;
             return (
               <text
