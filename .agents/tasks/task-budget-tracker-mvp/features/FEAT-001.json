@@ -1,0 +1,27 @@
+{
+  "id": "FEAT-001",
+  "type": "feat",
+  "description": "Create the core utility layer: useLocalStorage hook with cross-tab sync, calculator utility with integer-based math and currency formatting, and TypeScript types/interfaces for the BudgetSession data model.",
+  "status": "in_progress",
+  "steps": [
+    "Create app/types/budget.ts with the BudgetSession interface (totalRemaining: number in cents/centavos, savingsGoal: number in cents/centavos, endDate: string ISO date, currency: 'USD' | 'PHP'). Also define any additional types needed such as TransactionType enum or union type for 'expense' | 'income'.",
+    "Create app/hooks/useLocalStorage.ts as a 'use client' module. Implement a generic useLocalStorage<T>(key: string, initialValue: T) hook that: (1) reads from localStorage on mount, (2) writes to localStorage on state changes, (3) listens to the 'storage' event for cross-tab synchronization, (4) handles SSR gracefully (check typeof window !== 'undefined'), (5) handles JSON parse errors gracefully with fallback to initialValue.",
+    "Create app/lib/calculator.ts with pure utility functions for integer-based financial math: (1) centsToDisplay(cents: number, currency: 'USD' | 'PHP'): string - formats cents to display string with currency symbol ($10.00 or P10.00), (2) displayToCents(display: string): number - parses user input string to cents integer, (3) calculateDailyLimit(totalRemainingCents: number, endDate: string): number - computes daily spending limit in cents by dividing remaining by days left, (4) applyExpense(totalRemainingCents: number, expenseCents: number): number - subtracts expense, (5) applyIncome(totalRemainingCents: number, incomeCents: number, allocateToSavings: boolean, savingsGoalCents: number): { newRemaining: number; newSavingsGoal: number } - adds income either to remaining or savings goal, (6) getCurrencySymbol(currency: 'USD' | 'PHP'): string. All math must use integer arithmetic only - no floating point.",
+    "Create app/lib/export.ts with functions: (1) exportBudgetAsJSON(session: BudgetSession): void - triggers a JSON file download of the budget state, (2) importBudgetFromJSON(file: File): Promise<BudgetSession | null> - reads and validates an uploaded JSON file, returning parsed BudgetSession or null on invalid data."
+  ],
+  "acceptance_criteria": [
+    "All files compile with zero TypeScript errors when running npm run build",
+    "npm run lint passes with zero errors",
+    "useLocalStorage hook properly handles SSR (no window reference errors during server render)",
+    "Calculator functions use only integer math - no parseFloat, no floating point division that returns decimals (use Math.floor/Math.round for division results)",
+    "Currency formatting produces correct output: 1000 cents -> '$10.00' for USD, 1000 centavos -> '₱10.00' for PHP",
+    "Export function creates a downloadable JSON file with correct BudgetSession structure",
+    "Import function validates the JSON structure before returning it"
+  ],
+  "verification": [
+    "Run: export NVM_DIR=\"/opt/toolchains/.nvm\" && source \"$NVM_DIR/nvm.sh\" 2>/dev/null && cd /projects/sandbox/budget-ai-tracker && npm run build",
+    "Run: export NVM_DIR=\"/opt/toolchains/.nvm\" && source \"$NVM_DIR/nvm.sh\" 2>/dev/null && cd /projects/sandbox/budget-ai-tracker && npm run lint"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}
