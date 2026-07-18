@@ -1,0 +1,33 @@
+{
+  "id": "FEAT-003",
+  "type": "feat",
+  "description": "Add a History tab that shows previous spendings and savings in a comprehensive view. This enhances the existing TransactionHistory component by adding tab-based navigation to show spending history and savings history separately, with daily/weekly summaries.",
+  "status": "completed",
+  "steps": [
+    "Create a new component app/components/HistoryTab.tsx that provides a tabbed interface with two tabs: 'Spending' and 'Savings'. Use button-based tabs with proper ARIA roles (tablist, tab, tabpanel).",
+    "The 'Spending' tab shows: a list of all expense transactions grouped by date, with daily totals and whether the user was over/under their daily limit for each day. Use the dailySpending records from useTransactionHistory and the transactions list filtered by type 'expense'.",
+    "The 'Savings' tab shows: the current savings goal progress, total saved so far (initialBudget - totalRemaining - total spent if in spend_to_zero mode, or savingsGoal amount if in target_amount mode), and a timeline of income transactions that were allocated to savings (those with note 'Allocated to savings').",
+    "Add date grouping for transactions (group by day, show date headers like 'Today', 'Yesterday', 'Mon, Jun 16'). Show daily subtotals for each group.",
+    "Include empty states for both tabs when no data exists.",
+    "Integrate the HistoryTab component into the Dashboard, replacing or supplementing the existing TransactionHistory component. Place it in the same position where TransactionHistory currently sits.",
+    "Style with glass-card, responsive layout (works on mobile), and proper color coding (red for expenses/over-limit, green for savings/under-limit).",
+    "Add proper accessibility: semantic HTML section/heading, ARIA tablist/tab/tabpanel roles with aria-selected and aria-controls, keyboard arrow key navigation between tabs."
+  ],
+  "acceptance_criteria": [
+    "A tabbed History section appears in the dashboard with 'Spending' and 'Savings' tabs",
+    "The Spending tab shows expense transactions grouped by date with daily totals",
+    "The Savings tab shows savings progress and income allocated to savings",
+    "Tabs are navigable via keyboard (arrow keys, Enter/Space to select)",
+    "Empty states display when no transactions exist for a tab",
+    "Daily spending data shows whether the user was over/under their daily limit",
+    "The component is responsive and works on mobile screens",
+    "bun run build passes with zero errors",
+    "bun run lint passes with zero errors"
+  ],
+  "verification": [
+    "bun run lint",
+    "bun run build"
+  ],
+  "blocked_reason": null,
+  "findings": "Build and lint pass cleanly. Replaced TransactionHistory with HistoryTab in Dashboard. TransactionHistory.tsx file kept in repo but no longer imported from Dashboard."
+}

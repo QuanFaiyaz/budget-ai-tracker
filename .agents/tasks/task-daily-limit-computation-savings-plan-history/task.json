@@ -1,0 +1,14 @@
+{
+  "task_id": "task-daily-limit-computation-savings-plan-history",
+  "task_description": "Three features: (1) Show daily limit computation formula via a question mark icon on the daily limit card, (2) Add savings plan selection where users choose a savings strategy, (3) Add a history tab showing previous spendings and savings.",
+  "status": "completed",
+  "feature_order": ["FEAT-001", "FEAT-002", "FEAT-003"],
+  "blocked_reason": null,
+  "verification": {
+    "build": "pass",
+    "tests": "pass",
+    "test_quality": "skipped",
+    "docker_build": "skipped",
+    "summary": "bun run lint passes with zero errors. bun run build compiles successfully with zero TypeScript errors. All static pages generated. Review findings addressed: Escape key handling, focus management, shared constant for magic string, responsive popover, roving tabindex, orphaned file cleanup, and suggestion label on savings plan."
+  }
+}

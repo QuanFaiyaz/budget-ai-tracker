@@ -1,0 +1,32 @@
+{
+  "id": "FEAT-002",
+  "type": "feat",
+  "description": "Add a Savings Plan feature where users can choose from predefined savings plan options. This adds a new SavingsPlan component that lets users select a plan (e.g., Aggressive Saver, Balanced, Relaxed) which adjusts how savings are allocated from their budget. The plan selection is stored in localStorage and affects how the savings goal is computed/displayed.",
+  "status": "completed",
+  "steps": [
+    "Create a new type in app/types/budget.ts for SavingsPlan: define a SavingsPlanType union type (e.g., 'aggressive' | 'balanced' | 'relaxed' | 'custom') and a SavingsPlan interface with fields: type, label, description, and savingsPercentage (percentage of remaining budget allocated to savings).",
+    "Create a new component app/components/SavingsPlan.tsx that displays the available savings plans as selectable cards. Each plan should show: plan name, description, and savings percentage. The currently selected plan should be visually highlighted.",
+    "Plans to offer: 'Aggressive Saver' (30% savings - 'Save aggressively for your goals'), 'Balanced' (20% savings - 'A balanced approach to saving and spending'), 'Relaxed' (10% savings - 'More flexibility with a modest savings target'), 'Custom' (user keeps their manually set savings goal).",
+    "Store the selected plan in localStorage using the existing useLocalStorage hook with key 'savings-plan'.",
+    "Integrate the SavingsPlan component into the Dashboard. Place it after the DailyLimitDisplay section. When a plan is selected (non-custom), calculate the suggested savings goal based on the percentage of totalRemaining and display it. The 'Custom' plan keeps the user's manually set savings goal unchanged.",
+    "Style using glass-card pattern and responsive Tailwind classes. Use grid layout for plan cards (1 column mobile, 2 columns on sm+).",
+    "Add proper semantic HTML (section with heading), ARIA labels for the plan selection, and keyboard navigation support."
+  ],
+  "acceptance_criteria": [
+    "A 'Savings Plan' section appears in the dashboard after the daily limit display",
+    "Users can select from at least 3 predefined plans plus a Custom option",
+    "Each plan card shows its name, description, and savings percentage",
+    "The selected plan is visually highlighted with a distinct border/background",
+    "Plan selection persists across page reloads (localStorage)",
+    "Selecting a non-custom plan updates the displayed recommended savings amount",
+    "The Custom option preserves the user's manually configured savings goal",
+    "bun run build passes with zero errors",
+    "bun run lint passes with zero errors"
+  ],
+  "verification": [
+    "bun run lint",
+    "bun run build"
+  ],
+  "blocked_reason": null,
+  "findings": "Build produces NotImplementedError warnings for worker_threads options (stdout, stderr, resourceLimits) in Bun but these do not affect compilation. Build and lint pass cleanly. The SavingsPlan component is placed after DailyLimitDisplay and before DailyLimitChart in the Dashboard render order."
+}

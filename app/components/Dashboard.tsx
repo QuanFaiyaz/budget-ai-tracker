@@ -10,14 +10,16 @@ import {
   calculateDailyLimit,
   getEffectiveSavingsGoalMode,
 } from "@/app/lib/calculator";
+import { SAVINGS_ALLOCATION_NOTE } from "@/app/lib/constants";
 import CurrencyToggle from "@/app/components/CurrencyToggle";
 import ThemeToggle from "@/app/components/ThemeToggle";
 import BudgetSetup from "@/app/components/BudgetSetup";
 import DailyLimitDisplay from "@/app/components/DailyLimitDisplay";
 import DailyLimitChart from "@/app/components/DailyLimitChart";
 import TransactionEntry from "@/app/components/TransactionEntry";
-import TransactionHistory from "@/app/components/TransactionHistory";
+import HistoryTab from "@/app/components/HistoryTab";
 import SpendingStreak from "@/app/components/SpendingStreak";
+import SavingsPlan from "@/app/components/SavingsPlan";
 import DataManagement from "@/app/components/DataManagement";
 import OnboardingOverlay from "@/app/components/OnboardingOverlay";
 import EditBudgetModal from "@/app/components/EditBudgetModal";
@@ -157,7 +159,7 @@ export default function Dashboard() {
       "income",
       amountCents,
       dailyLimit,
-      allocateToSavings ? "Allocated to savings" : undefined
+      allocateToSavings ? SAVINGS_ALLOCATION_NOTE : undefined
     );
   };
 
@@ -261,6 +263,11 @@ export default function Dashboard() {
 
         <DailyLimitDisplay session={session} />
 
+        <SavingsPlan
+          totalRemainingCents={session.totalRemaining}
+          currency={session.currency}
+        />
+
         <DailyLimitChart dailySpending={dailySpending} />
 
         <SpendingStreak dailySpending={dailySpending} />
@@ -273,10 +280,12 @@ export default function Dashboard() {
           onIncome={handleIncome}
         />
 
-        <TransactionHistory
+        <HistoryTab
           transactions={transactions}
+          dailySpending={dailySpending}
           currency={session.currency}
           onClearHistory={clearHistory}
+          session={session}
         />
 
         <DataManagement session={session} onImport={handleImport} />
