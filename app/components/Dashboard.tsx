@@ -181,6 +181,15 @@ export default function Dashboard() {
     setSession({ ...session, ...updates });
   };
 
+  const handleApplySavingsGoal = (savingsCents: number) => {
+    if (!session) return;
+    setSession({
+      ...session,
+      savingsGoal: savingsCents,
+      savingsGoalMode: "target_amount",
+    });
+  };
+
   if (!isHydrated) {
     return (
       <main className="flex flex-1 items-center justify-center p-6">
@@ -266,6 +275,8 @@ export default function Dashboard() {
         <SavingsPlan
           totalRemainingCents={session.totalRemaining}
           currency={session.currency}
+          initialBudgetCents={session.initialBudget}
+          onApplySavingsGoal={handleApplySavingsGoal}
         />
 
         <DailyLimitChart dailySpending={dailySpending} />

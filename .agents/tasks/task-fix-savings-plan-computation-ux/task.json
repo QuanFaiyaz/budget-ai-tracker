@@ -1,0 +1,7 @@
+{
+  "task_id": "task-fix-savings-plan-computation-ux",
+  "task_description": "Fix wrong savings plan computation (should use initialBudget not totalRemainingCents) and improve confusing UX by adding an Apply button, better explanatory text, and validation warnings.",
+  "status": "in_progress",
+  "feature_order": ["FEAT-001"],
+  "blocked_reason": null
+}

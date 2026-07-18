@@ -1,7 +1,11 @@
 "use client";
 
-import { useCallback, useRef } from "react";
-import type { SavingsPlan as SavingsPlanData, SavingsPlanType, Currency } from "@/app/types/budget";
+import { useCallback, useRef, useState } from "react";
+import type {
+  SavingsPlan as SavingsPlanData,
+  SavingsPlanType,
+  Currency,
+} from "@/app/types/budget";
 import { useLocalStorage } from "@/app/hooks/useLocalStorage";
 import { centsToDisplay } from "@/app/lib/calculator";
 
@@ -37,19 +41,29 @@ const PLAN_TYPES: SavingsPlanType[] = SAVINGS_PLANS.map((p) => p.type);
 interface SavingsPlanProps {
   totalRemainingCents: number;
   currency: Currency;
+  initialBudgetCents?: number;
+  onApplySavingsGoal?: (savingsCents: number) => void;
 }
 
-export default function SavingsPlan({ totalRemainingCents, currency }: SavingsPlanProps) {
+export default function SavingsPlan({
+  totalRemainingCents,
+  currency,
+  initialBudgetCents,
+  onApplySavingsGoal,
+}: SavingsPlanProps) {
   const [selectedPlan, setSelectedPlan] = useLocalStorage<SavingsPlanType>(
     "savings-plan",
     "custom"
   );
+
+  const [applied, setApplied] = useState(false);
 
   const radioGroupRef = useRef<HTMLDivElement>(null);
 
   const handleSelectPlan = useCallback(
     (planType: SavingsPlanType) => {
       setSelectedPlan(planType);
+      setApplied(false);
     },
     [setSelectedPlan]
   );
@@ -66,21 +80,15 @@ export default function SavingsPlan({ totalRemainingCents, currency }: SavingsPl
       const currentIndex = PLAN_TYPES.indexOf(selectedPlan);
       let newIndex = currentIndex;
 
-      if (
-        event.key === "ArrowDown" ||
-        event.key === "ArrowRight"
-      ) {
+      if (event.key === "ArrowDown" || event.key === "ArrowRight") {
         event.preventDefault();
         newIndex = (currentIndex + 1) % PLAN_TYPES.length;
-      } else if (
-        event.key === "ArrowUp" ||
-        event.key === "ArrowLeft"
-      ) {
+      } else if (event.key === "ArrowUp" || event.key === "ArrowLeft") {
         event.preventDefault();
-        newIndex = (currentIndex - 1 + PLAN_TYPES.length) % PLAN_TYPES.length;
+        newIndex =
+          (currentIndex - 1 + PLAN_TYPES.length) % PLAN_TYPES.length;
       } else if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
-        // Selection already follows focus in radio group pattern
         return;
       } else {
         return;
@@ -92,22 +100,46 @@ export default function SavingsPlan({ totalRemainingCents, currency }: SavingsPl
     [selectedPlan, handleSelectPlan, focusRadio]
   );
 
+  // Use initialBudgetCents for computation (stays constant), fall back to totalRemainingCents
+  const baseBudgetCents = initialBudgetCents ?? totalRemainingCents;
+
   const selectedPlanData = SAVINGS_PLANS.find((p) => p.type === selectedPlan);
   const suggestedSavingsCents =
     selectedPlanData && selectedPlanData.type !== "custom"
-      ? Math.round((totalRemainingCents * selectedPlanData.savingsPercentage) / 100)
+      ? Math.round(
+          (baseBudgetCents * selectedPlanData.savingsPercentage) / 100
+        )
       : null;
 
+  const exceedsRemaining =
+    suggestedSavingsCents !== null &&
+    suggestedSavingsCents > totalRemainingCents;
+
+  const handleApply = () => {
+    if (
+      suggestedSavingsCents !== null &&
+      onApplySavingsGoal &&
+      !exceedsRemaining
+    ) {
+      onApplySavingsGoal(suggestedSavingsCents);
+      setApplied(true);
+    }
+  };
+
   return (
-    <section aria-labelledby="savings-plan-heading" className="glass-card p-4 sm:p-5">
+    <section
+      aria-labelledby="savings-plan-heading"
+      className="glass-card p-4 sm:p-5"
+    >
       <h2
         id="savings-plan-heading"
         className="text-sm font-semibold text-foreground"
       >
-        Savings Plan
+        Savings Plan Suggestion
       </h2>
       <p className="mt-1 text-xs text-foreground/50">
-        Choose a plan that fits your savings style
+        Choose a plan that fits your savings style. The suggestion is based on
+        your initial budget and can be applied directly.
       </p>
 
       <div
@@ -174,17 +206,84 @@ export default function SavingsPlan({ totalRemainingCents, currency }: SavingsPl
         })}
       </div>
 
-      {suggestedSavingsCents !== null && (
+      {selectedPlanData?.type === "custom" && (
         <div className="mt-4 rounded-lg bg-foreground/[0.03] p-3">
           <p className="text-xs text-foreground/60">
-            Recommended savings based on your remaining budget:
+            The custom plan keeps your manually set savings goal unchanged. Use
+            &quot;Edit Budget&quot; to adjust it directly.
           </p>
-          <p className="mt-1 text-base font-semibold text-foreground">
-            {centsToDisplay(suggestedSavingsCents, currency)}
-          </p>
-          <p className="mt-1.5 text-[11px] text-foreground/40">
-            This is a suggestion. Use &quot;Edit Budget&quot; to update your savings goal.
-          </p>
+        </div>
+      )}
+
+      {suggestedSavingsCents !== null && selectedPlanData && (
+        <div className="mt-4 rounded-lg bg-foreground/[0.03] p-3">
+          {applied ? (
+            <div className="flex items-center gap-2">
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="shrink-0 text-accent-green"
+                aria-hidden="true"
+              >
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+              <p className="text-sm font-medium text-accent-green">
+                Applied! Your savings goal is now{" "}
+                {centsToDisplay(suggestedSavingsCents, currency)}.
+              </p>
+            </div>
+          ) : (
+            <>
+              <p className="text-xs text-foreground/60">
+                Based on your initial budget of{" "}
+                <span className="font-medium text-foreground/80">
+                  {centsToDisplay(baseBudgetCents, currency)}
+                </span>
+                , saving{" "}
+                <span className="font-medium text-foreground/80">
+                  {selectedPlanData.savingsPercentage}%
+                </span>{" "}
+                means setting aside:
+              </p>
+              <p className="mt-1 text-base font-semibold text-foreground">
+                {centsToDisplay(suggestedSavingsCents, currency)}
+              </p>
+
+              {exceedsRemaining && (
+                <p
+                  className="mt-2 text-xs font-medium text-red-500"
+                  role="alert"
+                >
+                  Warning: This savings goal exceeds your current remaining
+                  budget of {centsToDisplay(totalRemainingCents, currency)}.
+                  Reduce spending or choose a lower plan.
+                </p>
+              )}
+
+              {onApplySavingsGoal && (
+                <button
+                  type="button"
+                  onClick={handleApply}
+                  disabled={exceedsRemaining}
+                  className="mt-3 rounded-lg bg-accent-green/90 px-4 py-2 text-xs font-semibold text-white transition-all hover:bg-accent-green focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-green disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-accent-green/90"
+                  aria-label={`Apply savings goal of ${centsToDisplay(suggestedSavingsCents, currency)}`}
+                >
+                  Apply this savings goal
+                </button>
+              )}
+
+              <p className="mt-2 text-[11px] text-foreground/40">
+                Clicking apply will update your savings goal and recalculate
+                your daily spending limit.
+              </p>
+            </>
+          )}
         </div>
       )}
     </section>
