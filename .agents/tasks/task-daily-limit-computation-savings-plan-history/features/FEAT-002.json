@@ -2,7 +2,7 @@
   "id": "FEAT-002",
   "type": "feat",
   "description": "Add a Savings Plan feature where users can choose from predefined savings plan options. This adds a new SavingsPlan component that lets users select a plan (e.g., Aggressive Saver, Balanced, Relaxed) which adjusts how savings are allocated from their budget. The plan selection is stored in localStorage and affects how the savings goal is computed/displayed.",
-  "status": "pending",
+  "status": "in_progress",
   "steps": [
     "Create a new type in app/types/budget.ts for SavingsPlan: define a SavingsPlanType union type (e.g., 'aggressive' | 'balanced' | 'relaxed' | 'custom') and a SavingsPlan interface with fields: type, label, description, and savingsPercentage (percentage of remaining budget allocated to savings).",
     "Create a new component app/components/SavingsPlan.tsx that displays the available savings plans as selectable cards. Each plan should show: plan name, description, and savings percentage. The currently selected plan should be visually highlighted.",

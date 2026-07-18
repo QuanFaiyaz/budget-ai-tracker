@@ -18,6 +18,7 @@ import DailyLimitChart from "@/app/components/DailyLimitChart";
 import TransactionEntry from "@/app/components/TransactionEntry";
 import TransactionHistory from "@/app/components/TransactionHistory";
 import SpendingStreak from "@/app/components/SpendingStreak";
+import SavingsPlan from "@/app/components/SavingsPlan";
 import DataManagement from "@/app/components/DataManagement";
 import OnboardingOverlay from "@/app/components/OnboardingOverlay";
 import EditBudgetModal from "@/app/components/EditBudgetModal";
@@ -260,6 +261,11 @@ export default function Dashboard() {
         </header>
 
         <DailyLimitDisplay session={session} />
+
+        <SavingsPlan
+          totalRemainingCents={session.totalRemaining}
+          currency={session.currency}
+        />
 
         <DailyLimitChart dailySpending={dailySpending} />
 

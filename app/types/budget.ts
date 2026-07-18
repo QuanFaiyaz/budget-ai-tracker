@@ -32,3 +32,12 @@ export interface DailySpendingRecord {
   totalSpentCents: number;
   dailyLimitCents: number;
 }
+
+export type SavingsPlanType = "aggressive" | "balanced" | "relaxed" | "custom";
+
+export interface SavingsPlan {
+  type: SavingsPlanType;
+  label: string;
+  description: string;
+  savingsPercentage: number;
+}
