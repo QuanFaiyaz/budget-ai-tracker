@@ -8,6 +8,7 @@ import type {
   BudgetSession,
 } from "@/app/types/budget";
 import { centsToDisplay } from "@/app/lib/calculator";
+import { SAVINGS_ALLOCATION_NOTE } from "@/app/lib/constants";
 
 interface HistoryTabProps {
   transactions: Transaction[];
@@ -151,7 +152,7 @@ export default function HistoryTab({
     dailySpending
   );
   const savingsTransactions = transactions.filter(
-    (t) => t.type === "income" && t.note === "Allocated to savings"
+    (t) => t.type === "income" && t.note === SAVINGS_ALLOCATION_NOTE
   );
   const totalSavedCents = savingsTransactions.reduce(
     (sum, t) => sum + t.amountCents,

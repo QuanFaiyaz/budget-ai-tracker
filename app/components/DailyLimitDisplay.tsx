@@ -74,10 +74,32 @@ export default function DailyLimitDisplay({ session }: DailyLimitDisplayProps) {
     setShowBreakdown((prev) => !prev);
   }, []);
 
+  const handleClosePopover = useCallback(() => {
+    setShowBreakdown(false);
+    buttonRef.current?.focus();
+  }, []);
+
+  const handlePopoverKeyDown = useCallback(
+    (event: React.KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        handleClosePopover();
+      }
+    },
+    [handleClosePopover]
+  );
+
+  // Move focus into the popover when it opens
+  useEffect(() => {
+    if (showBreakdown && popoverRef.current) {
+      popoverRef.current.focus();
+    }
+  }, [showBreakdown]);
+
   useEffect(() => {
     if (!showBreakdown) return;
 
-    function handleClickOutside(event: MouseEvent) {
+    function handleClickOutside(event: PointerEvent) {
       if (
         popoverRef.current &&
         !popoverRef.current.contains(event.target as Node) &&
@@ -85,11 +107,12 @@ export default function DailyLimitDisplay({ session }: DailyLimitDisplayProps) {
         !buttonRef.current.contains(event.target as Node)
       ) {
         setShowBreakdown(false);
+        buttonRef.current?.focus();
       }
     }
 
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener("pointerdown", handleClickOutside);
+    return () => document.removeEventListener("pointerdown", handleClickOutside);
   }, [showBreakdown]);
 
   return (
@@ -134,14 +157,17 @@ export default function DailyLimitDisplay({ session }: DailyLimitDisplayProps) {
             ref={popoverRef}
             role="dialog"
             aria-label="Daily limit computation breakdown"
-            className="absolute top-12 right-3 z-10 w-72 rounded-xl border border-foreground/15 bg-background/95 p-4 text-left shadow-lg backdrop-blur-md sm:w-80"
+            aria-modal="true"
+            tabIndex={-1}
+            onKeyDown={handlePopoverKeyDown}
+            className="absolute top-12 left-0 right-0 z-10 mx-auto max-w-72 rounded-xl border border-foreground/15 bg-background/95 p-4 text-left shadow-lg backdrop-blur-md sm:left-auto sm:right-3 sm:mx-0 sm:max-w-80"
           >
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-sm font-semibold text-foreground">
                 How is this calculated?
               </h3>
               <button
-                onClick={() => setShowBreakdown(false)}
+                onClick={handleClosePopover}
                 aria-label="Close computation breakdown"
                 className="flex h-5 w-5 items-center justify-center rounded-full text-foreground/50 transition-colors hover:text-foreground"
               >

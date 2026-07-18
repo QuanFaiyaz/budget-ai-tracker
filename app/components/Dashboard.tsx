@@ -10,6 +10,7 @@ import {
   calculateDailyLimit,
   getEffectiveSavingsGoalMode,
 } from "@/app/lib/calculator";
+import { SAVINGS_ALLOCATION_NOTE } from "@/app/lib/constants";
 import CurrencyToggle from "@/app/components/CurrencyToggle";
 import ThemeToggle from "@/app/components/ThemeToggle";
 import BudgetSetup from "@/app/components/BudgetSetup";
@@ -158,7 +159,7 @@ export default function Dashboard() {
       "income",
       amountCents,
       dailyLimit,
-      allocateToSavings ? "Allocated to savings" : undefined
+      allocateToSavings ? SAVINGS_ALLOCATION_NOTE : undefined
     );
   };
 

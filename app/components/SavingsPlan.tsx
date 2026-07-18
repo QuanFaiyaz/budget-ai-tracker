@@ -1,5 +1,6 @@
 "use client";
 
+import { useCallback, useRef } from "react";
 import type { SavingsPlan as SavingsPlanData, SavingsPlanType, Currency } from "@/app/types/budget";
 import { useLocalStorage } from "@/app/hooks/useLocalStorage";
 import { centsToDisplay } from "@/app/lib/calculator";
@@ -31,6 +32,8 @@ const SAVINGS_PLANS: SavingsPlanData[] = [
   },
 ];
 
+const PLAN_TYPES: SavingsPlanType[] = SAVINGS_PLANS.map((p) => p.type);
+
 interface SavingsPlanProps {
   totalRemainingCents: number;
   currency: Currency;
@@ -42,16 +45,52 @@ export default function SavingsPlan({ totalRemainingCents, currency }: SavingsPl
     "custom"
   );
 
-  const handleSelectPlan = (planType: SavingsPlanType) => {
-    setSelectedPlan(planType);
-  };
+  const radioGroupRef = useRef<HTMLDivElement>(null);
 
-  const handleKeyDown = (event: React.KeyboardEvent, planType: SavingsPlanType) => {
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      handleSelectPlan(planType);
-    }
-  };
+  const handleSelectPlan = useCallback(
+    (planType: SavingsPlanType) => {
+      setSelectedPlan(planType);
+    },
+    [setSelectedPlan]
+  );
+
+  const focusRadio = useCallback((index: number) => {
+    if (!radioGroupRef.current) return;
+    const radios =
+      radioGroupRef.current.querySelectorAll<HTMLDivElement>('[role="radio"]');
+    radios[index]?.focus();
+  }, []);
+
+  const handleKeyDown = useCallback(
+    (event: React.KeyboardEvent) => {
+      const currentIndex = PLAN_TYPES.indexOf(selectedPlan);
+      let newIndex = currentIndex;
+
+      if (
+        event.key === "ArrowDown" ||
+        event.key === "ArrowRight"
+      ) {
+        event.preventDefault();
+        newIndex = (currentIndex + 1) % PLAN_TYPES.length;
+      } else if (
+        event.key === "ArrowUp" ||
+        event.key === "ArrowLeft"
+      ) {
+        event.preventDefault();
+        newIndex = (currentIndex - 1 + PLAN_TYPES.length) % PLAN_TYPES.length;
+      } else if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        // Selection already follows focus in radio group pattern
+        return;
+      } else {
+        return;
+      }
+
+      handleSelectPlan(PLAN_TYPES[newIndex]);
+      focusRadio(newIndex);
+    },
+    [selectedPlan, handleSelectPlan, focusRadio]
+  );
 
   const selectedPlanData = SAVINGS_PLANS.find((p) => p.type === selectedPlan);
   const suggestedSavingsCents =
@@ -72,9 +111,11 @@ export default function SavingsPlan({ totalRemainingCents, currency }: SavingsPl
       </p>
 
       <div
+        ref={radioGroupRef}
         className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2"
         role="radiogroup"
         aria-label="Savings plan options"
+        onKeyDown={handleKeyDown}
       >
         {SAVINGS_PLANS.map((plan) => {
           const isSelected = selectedPlan === plan.type;
@@ -84,9 +125,8 @@ export default function SavingsPlan({ totalRemainingCents, currency }: SavingsPl
               role="radio"
               aria-checked={isSelected}
               aria-label={`${plan.label} - ${plan.description}${plan.type !== "custom" ? `, ${plan.savingsPercentage}% savings` : ""}`}
-              tabIndex={0}
+              tabIndex={isSelected ? 0 : -1}
               onClick={() => handleSelectPlan(plan.type)}
-              onKeyDown={(e) => handleKeyDown(e, plan.type)}
               className={`cursor-pointer rounded-xl border p-3 transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground ${
                 isSelected
                   ? "border-accent-green bg-accent-green/5"
@@ -141,6 +181,9 @@ export default function SavingsPlan({ totalRemainingCents, currency }: SavingsPl
           </p>
           <p className="mt-1 text-base font-semibold text-foreground">
             {centsToDisplay(suggestedSavingsCents, currency)}
+          </p>
+          <p className="mt-1.5 text-[11px] text-foreground/40">
+            This is a suggestion. Use &quot;Edit Budget&quot; to update your savings goal.
           </p>
         </div>
       )}
