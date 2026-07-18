@@ -2,7 +2,7 @@
   "id": "FEAT-001",
   "type": "feat",
   "description": "Add a question mark icon to the top-right of the DailyLimitDisplay card that, when clicked, shows a tooltip/popover explaining how the daily limit is computed. The computation formula is: Daily Limit = (Total Remaining - Savings Goal) / Days Left. Show the actual current values plugged into the formula.",
-  "status": "in_progress",
+  "status": "completed",
   "steps": [
     "In app/components/DailyLimitDisplay.tsx, add a question mark icon button positioned in the top-right corner of the main 'glass-card' (the daily limit card). Use an SVG question mark circle icon.",
     "When clicked, toggle a computation breakdown popover/tooltip that shows the formula: Daily Limit = (Total Remaining - Savings Goal) / Days Left, with actual values filled in using the session data (totalRemaining, savingsGoalForCalc, daysLeft, dailyLimit).",
@@ -25,5 +25,5 @@
     "bun run build"
   ],
   "blocked_reason": null,
-  "findings": ""
+  "findings": "Build produces NotImplementedError warnings about worker_threads options (stdout, stderr, resourceLimits) in Bun - these are non-blocking runtime warnings, not actual errors. Build and lint both pass cleanly."
 }
