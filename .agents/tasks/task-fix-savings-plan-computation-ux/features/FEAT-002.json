@@ -2,7 +2,7 @@
   "id": "FEAT-002",
   "type": "fix",
   "description": "Address review feedback: derive applied state from session props instead of ephemeral useState, guard against zero budget edge case, and add hint text when suggestion differs from applied goal.",
-  "status": "in_progress",
+  "status": "completed",
   "steps": [
     "In SavingsPlan.tsx, replace useState(false) for applied with a derived check: if session's current savingsGoal matches suggestedSavingsCents AND savingsGoalMode is target_amount, show the applied confirmation.",
     "Pass currentSavingsGoalCents and currentSavingsGoalMode from Dashboard to SavingsPlan as props.",
@@ -21,5 +21,5 @@
     "Run 'bun run lint' and confirm zero errors"
   ],
   "blocked_reason": null,
-  "findings": null
+  "findings": "All three review issues addressed. Issue 1: applied state derived from session props. Issue 3: zero budget guard added. Issue 4: hint text shown when goal differs. Issue 2 confirmed not a bug (totalRemaining only reduced by expenses). Build and lint pass cleanly."
 }
