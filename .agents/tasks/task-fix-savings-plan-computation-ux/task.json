@@ -1,0 +1,14 @@
+{
+  "task_id": "task-fix-savings-plan-computation-ux",
+  "task_description": "Fix wrong savings plan computation (should use initialBudget not totalRemainingCents) and improve confusing UX by adding an Apply button, better explanatory text, and validation warnings.",
+  "status": "completed",
+  "feature_order": ["FEAT-001", "FEAT-002"],
+  "blocked_reason": null,
+  "verification": {
+    "build": "pass",
+    "tests": "pass",
+    "test_quality": "skipped",
+    "docker_build": "skipped",
+    "summary": "bun run build compiles successfully with zero TypeScript errors. bun run lint passes with zero lint errors. No test framework configured so test_quality is skipped. No Dockerfile in the project."
+  }
+}

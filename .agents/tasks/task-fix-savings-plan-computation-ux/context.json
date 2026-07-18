@@ -1,0 +1,25 @@
+{
+  "project_type": "Next.js 16 app with TypeScript, Tailwind CSS 4, React 19",
+  "language": "TypeScript/React",
+  "build_system": "bun (no node.js available) with Next.js 16.2.4",
+  "test_framework": "None configured",
+  "build_command": "bun run build",
+  "test_command": "bun run lint",
+  "verification_instructions": "Run bun run build and bun run lint to verify no TypeScript errors or lint issues",
+  "snapshot_or_generated_files": null,
+  "setup_instructions": "bun install (already done)",
+  "environment_constraints": "No node.js runtime - only bun available. No test framework configured. Next.js 16 has breaking changes from training data - check node_modules/next/dist/docs/ for correct APIs.",
+  "contribution_requirements": "Follow AGENTS.md - Next.js 16 has breaking changes, read docs before writing code. Follow code-quality-steering: zero TS errors, zero lint errors, responsive Tailwind, semantic HTML, accessibility.",
+  "key_patterns": "All monetary values stored as cents (integers). useLocalStorage hook for state persistence. Components follow glass-card styling pattern. BudgetSession holds totalRemaining, savingsGoal, savingsGoalMode, initialBudget, startDate, endDate, currency. Calculator functions in app/lib/calculator.ts. SavingsPlan selection stored in localStorage under 'savings-plan' key but NOT connected to the session's savingsGoal.",
+  "relevant_files": [
+    "app/components/SavingsPlan.tsx",
+    "app/components/Dashboard.tsx",
+    "app/components/BudgetSetup.tsx",
+    "app/components/EditBudgetModal.tsx",
+    "app/components/DailyLimitDisplay.tsx",
+    "app/lib/calculator.ts",
+    "app/types/budget.ts",
+    "app/hooks/useLocalStorage.ts"
+  ],
+  "directory_structure": "app/ contains components/, hooks/, lib/, types/ directories. Single page app with all state in localStorage. Main entry via Dashboard.tsx which orchestrates BudgetSetup and all dashboard widgets."
+}
