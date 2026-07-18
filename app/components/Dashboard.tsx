@@ -16,7 +16,7 @@ import BudgetSetup from "@/app/components/BudgetSetup";
 import DailyLimitDisplay from "@/app/components/DailyLimitDisplay";
 import DailyLimitChart from "@/app/components/DailyLimitChart";
 import TransactionEntry from "@/app/components/TransactionEntry";
-import TransactionHistory from "@/app/components/TransactionHistory";
+import HistoryTab from "@/app/components/HistoryTab";
 import SpendingStreak from "@/app/components/SpendingStreak";
 import SavingsPlan from "@/app/components/SavingsPlan";
 import DataManagement from "@/app/components/DataManagement";
@@ -279,10 +279,12 @@ export default function Dashboard() {
           onIncome={handleIncome}
         />
 
-        <TransactionHistory
+        <HistoryTab
           transactions={transactions}
+          dailySpending={dailySpending}
           currency={session.currency}
           onClearHistory={clearHistory}
+          session={session}
         />
 
         <DataManagement session={session} onImport={handleImport} />
