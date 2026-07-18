@@ -2,7 +2,7 @@
   "id": "FEAT-001",
   "type": "fix",
   "description": "Fix wrong savings plan computation and improve UX clarity. The current SavingsPlan component computes suggested savings as a percentage of totalRemainingCents (which decreases as user spends), making the suggestion shrink over time. It should use the initialBudget instead. Additionally, selecting a plan only shows a passive suggestion with no way to apply it - the user must manually navigate to Edit Budget. This needs an 'Apply' action that actually updates the session's savingsGoal, and clearer labeling to explain what the computation means.",
-  "status": "in_progress",
+  "status": "completed",
   "steps": [
     "In app/components/SavingsPlan.tsx, change the computation from applying savingsPercentage to totalRemainingCents to applying it to initialBudget. The component needs to receive initialBudget as a prop (or the full session). The formula should be: suggestedSavingsCents = Math.round((initialBudgetCents * savingsPercentage) / 100). If initialBudget is not available (backward compat), fall back to totalRemainingCents.",
     "Add an 'Apply this savings goal' button below the suggested savings display that, when clicked, calls back to the parent (Dashboard) to update session.savingsGoal and session.savingsGoalMode to 'target_amount' with the calculated amount.",
@@ -27,5 +27,5 @@
     "Run 'bun run lint' and confirm it completes with zero errors"
   ],
   "blocked_reason": null,
-  "findings": ""
+  "findings": "Build and lint pass cleanly. The NotImplementedError warnings from Bun about worker_threads are non-blocking informational messages that do not affect the build. The SavingsPlan component now uses initialBudgetCents prop (with fallback to totalRemainingCents for backward compat). Dashboard passes session.initialBudget and a handleApplySavingsGoal callback."
 }
