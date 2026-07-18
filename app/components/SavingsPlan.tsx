@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useRef } from "react";
 import type {
   SavingsPlan as SavingsPlanData,
   SavingsPlanType,
   Currency,
+  SavingsGoalMode,
 } from "@/app/types/budget";
 import { useLocalStorage } from "@/app/hooks/useLocalStorage";
 import { centsToDisplay } from "@/app/lib/calculator";
@@ -42,6 +43,8 @@ interface SavingsPlanProps {
   totalRemainingCents: number;
   currency: Currency;
   initialBudgetCents?: number;
+  currentSavingsGoalCents: number;
+  currentSavingsGoalMode?: SavingsGoalMode;
   onApplySavingsGoal?: (savingsCents: number) => void;
 }
 
@@ -49,6 +52,8 @@ export default function SavingsPlan({
   totalRemainingCents,
   currency,
   initialBudgetCents,
+  currentSavingsGoalCents,
+  currentSavingsGoalMode,
   onApplySavingsGoal,
 }: SavingsPlanProps) {
   const [selectedPlan, setSelectedPlan] = useLocalStorage<SavingsPlanType>(
@@ -56,14 +61,11 @@ export default function SavingsPlan({
     "custom"
   );
 
-  const [applied, setApplied] = useState(false);
-
   const radioGroupRef = useRef<HTMLDivElement>(null);
 
   const handleSelectPlan = useCallback(
     (planType: SavingsPlanType) => {
       setSelectedPlan(planType);
-      setApplied(false);
     },
     [setSelectedPlan]
   );
@@ -111,6 +113,19 @@ export default function SavingsPlan({
         )
       : null;
 
+  // Derive applied state from session props instead of ephemeral useState
+  const applied =
+    suggestedSavingsCents !== null &&
+    currentSavingsGoalCents === suggestedSavingsCents &&
+    currentSavingsGoalMode === "target_amount";
+
+  // When the session has a target_amount goal that differs from the current suggestion
+  const goalDiffersFromSuggestion =
+    suggestedSavingsCents !== null &&
+    currentSavingsGoalMode === "target_amount" &&
+    currentSavingsGoalCents > 0 &&
+    currentSavingsGoalCents !== suggestedSavingsCents;
+
   const exceedsRemaining =
     suggestedSavingsCents !== null &&
     suggestedSavingsCents > totalRemainingCents;
@@ -122,9 +137,13 @@ export default function SavingsPlan({
       !exceedsRemaining
     ) {
       onApplySavingsGoal(suggestedSavingsCents);
-      setApplied(true);
     }
   };
+
+  // Don't show the suggestion box if the base budget is zero
+  if (baseBudgetCents === 0) {
+    return null;
+  }
 
   return (
     <section
@@ -276,6 +295,14 @@ export default function SavingsPlan({
                 >
                   Apply this savings goal
                 </button>
+              )}
+
+              {goalDiffersFromSuggestion && (
+                <p className="mt-2 text-[11px] text-foreground/50">
+                  Your current savings goal (
+                  {centsToDisplay(currentSavingsGoalCents, currency)}) differs
+                  from this suggestion.
+                </p>
               )}
 
               <p className="mt-2 text-[11px] text-foreground/40">

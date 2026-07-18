@@ -276,6 +276,8 @@ export default function Dashboard() {
           totalRemainingCents={session.totalRemaining}
           currency={session.currency}
           initialBudgetCents={session.initialBudget}
+          currentSavingsGoalCents={session.savingsGoal}
+          currentSavingsGoalMode={session.savingsGoalMode}
           onApplySavingsGoal={handleApplySavingsGoal}
         />
 
