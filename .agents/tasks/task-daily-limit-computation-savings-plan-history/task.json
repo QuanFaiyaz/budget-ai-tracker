@@ -1,0 +1,7 @@
+{
+  "task_id": "task-daily-limit-computation-savings-plan-history",
+  "task_description": "Three features: (1) Show daily limit computation formula via a question mark icon on the daily limit card, (2) Add savings plan selection where users choose a savings strategy, (3) Add a history tab showing previous spendings and savings.",
+  "status": "in_progress",
+  "feature_order": ["FEAT-001", "FEAT-002", "FEAT-003"],
+  "blocked_reason": null
+}

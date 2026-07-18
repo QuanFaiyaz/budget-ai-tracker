@@ -1,0 +1,26 @@
+{
+  "project_type": "Next.js 16 App Router with React 19, Tailwind CSS 4, TypeScript",
+  "language": "TypeScript/TSX",
+  "build_system": "bun (package manager), next build (compiler). Use 'bun run build' and 'bun run lint'.",
+  "test_framework": "No test framework configured. Validation is via build + lint.",
+  "build_command": "bun run build",
+  "test_command": "bun run lint",
+  "verification_instructions": "1. Run 'bun run lint' and verify zero errors. 2. Run 'bun run build' and verify successful compilation with zero TypeScript errors.",
+  "snapshot_or_generated_files": null,
+  "setup_instructions": "Run 'bun install' in the project root to install dependencies.",
+  "environment_constraints": "Use 'bun' instead of 'npm'. OPEN_INTERNET mode allows full access. No test runner configured, validation is TypeScript compilation + eslint.",
+  "contribution_requirements": "Responsive Tailwind CSS utility classes, Semantic HTML, zero TypeScript errors, zero lint errors, accessible UI with ARIA labels, no console.log in production code.",
+  "key_patterns": "Components use 'use client' directive. All monetary values stored in cents/centavos (integers). BudgetSession stored in localStorage via useLocalStorage hook. Glass-card CSS class for card styling. AnimatedNumber component for currency display. calculateDailyLimit in app/lib/calculator.ts does: (totalRemaining - savingsGoal) / daysLeft. Custom color variables: --accent-green, --accent-red, --accent-yellow, --accent-blue.",
+  "relevant_files": [
+    "app/components/DailyLimitDisplay.tsx",
+    "app/components/TransactionHistory.tsx",
+    "app/components/Dashboard.tsx",
+    "app/components/BudgetSetup.tsx",
+    "app/lib/calculator.ts",
+    "app/types/budget.ts",
+    "app/hooks/useTransactionHistory.ts",
+    "app/hooks/useLocalStorage.ts",
+    "app/globals.css"
+  ],
+  "directory_structure": "app/ - main directory. app/components/ - all UI components. app/hooks/ - custom React hooks (useLocalStorage, useTransactionHistory). app/lib/ - utility functions (calculator.ts). app/types/ - TypeScript type definitions. app/context/ - ThemeContext. public/ - static assets."
+}

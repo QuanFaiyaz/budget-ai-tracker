@@ -1,0 +1,29 @@
+{
+  "id": "FEAT-001",
+  "type": "feat",
+  "description": "Add a question mark icon to the top-right of the DailyLimitDisplay card that, when clicked, shows a tooltip/popover explaining how the daily limit is computed. The computation formula is: Daily Limit = (Total Remaining - Savings Goal) / Days Left. Show the actual current values plugged into the formula.",
+  "status": "in_progress",
+  "steps": [
+    "In app/components/DailyLimitDisplay.tsx, add a question mark icon button positioned in the top-right corner of the main 'glass-card' (the daily limit card). Use an SVG question mark circle icon.",
+    "When clicked, toggle a computation breakdown popover/tooltip that shows the formula: Daily Limit = (Total Remaining - Savings Goal) / Days Left, with actual values filled in using the session data (totalRemaining, savingsGoalForCalc, daysLeft, dailyLimit).",
+    "Format the values using centsToDisplay for currency amounts. Show the formula step by step: '(Total Remaining: $X - Savings Goal: $Y) / Days Left: Z = $DailyLimit'.",
+    "Style with the glass-card pattern and ensure it works on mobile (responsive). Include a close button or click-outside-to-dismiss behavior.",
+    "Add proper ARIA attributes: aria-label on the question mark button, role='tooltip' or appropriate role on the popover, aria-expanded state.",
+    "Handle the edge case where daysLeft is 0 (budget period ended) - show a message explaining the period has ended."
+  ],
+  "acceptance_criteria": [
+    "A question mark icon is visible in the top-right corner of the daily limit card",
+    "Clicking the icon shows the computation breakdown with actual values",
+    "The formula correctly shows (Total Remaining - Savings Goal) / Days Left = Daily Limit",
+    "Clicking again or clicking outside dismisses the popover",
+    "The component is accessible with proper ARIA labels",
+    "bun run build passes with zero errors",
+    "bun run lint passes with zero errors"
+  ],
+  "verification": [
+    "bun run lint",
+    "bun run build"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}
